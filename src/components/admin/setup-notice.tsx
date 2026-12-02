@@ -1,0 +1,26 @@
+import { Panel } from "./ui";
+
+/** Shown in the admin until Supabase keys are added. */
+export function SetupNotice() {
+  return (
+    <Panel title="Connect your database" description="The store is showing the starter catalog. Connect Supabase to start editing.">
+      <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink-soft">
+        <li>
+          Create a free project at <span className="text-ink">supabase.com</span>.
+        </li>
+        <li>
+          Open <span className="text-ink">SQL Editor</span>, paste the contents of{" "}
+          <code className="rounded bg-cream px-1.5 py-0.5 text-xs">supabase/schema.sql</code> and click Run.
+        </li>
+        <li>
+          In <span className="text-ink">Project Settings → API</span>, copy the Project URL and the{" "}
+          <span className="text-ink">service_role</span> secret key into{" "}
+          <code className="rounded bg-cream px-1.5 py-0.5 text-xs">.env.local</code> as{" "}
+          <code className="rounded bg-cream px-1.5 py-0.5 text-xs">SUPABASE_URL</code> and{" "}
+          <code className="rounded bg-cream px-1.5 py-0.5 text-xs">SUPABASE_SERVICE_ROLE_KEY</code>.
+        </li>
+        <li>Restart the server, come back here and click “Import starter catalog”.</li>
+      </ol>
+    </Panel>
+  );
+}

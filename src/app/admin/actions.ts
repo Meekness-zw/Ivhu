@@ -1,0 +1,364 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { updateTag } from "next/cache";
+import { isAdmin } from "@/lib/auth";
+import { CATALOG_TAG, CONTENT_TAG, fetchContent, productToRow } from "@/lib/data";
+import { db, isSupabaseConfigured, MEDIA_BUCKET } from "@/lib/supabase";
+import { createSessionToken, safeEqual, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
+import { defaultContent, seedCategories, seedProducts, slugify } from "@/lib/products";
+import type { Product, ProductShape, SiteContent } from "@/lib/types";
+
+export type ActionState = { ok: boolean; message?: string } | null;
+
+const fail = (message: string): ActionState => ({ ok: false, message });
+
+async function guard() {
+  if (!(await isAdmin())) throw new Error("Your session has expired. Please sign in again.");
+  if (!isSupabaseConfigured()) throw new Error("Connect Supabase first (see the setup steps on the dashboard).");
+}
+
+/** Wraps an action body so thrown errors come back as a friendly message. */
+async function run(fn: () => Promise<ActionState>): Promise<ActionState> {
+  try {
+    await guard();
+    return await fn();
+  } catch (e) {
+    unstable_rethrow(e); // let redirect() through
+    return fail(e instanceof Error ? e.message : "Something went wrong.");
+  }
+}
+
+/* ---------------------------------- auth ---------------------------------- */
+
+export async function login(_: ActionState, formData: FormData): Promise<ActionState> {
+  const expected = process.env.ADMIN_PASSWORD;
+  if (!expected || (process.env.ADMIN_SESSION_SECRET?.length ?? 0) < 32) {
+    return fail("Admin login isn't set up yet. Add ADMIN_PASSWORD and ADMIN_SESSION_SECRET to .env.local.");
+  }
+  const password = String(formData.get("password") ?? "");
+  if (!safeEqual(password, expected)) {
+    await new Promise((r) => setTimeout(r, 700)); // slow down guessing
+    return fail("That password isn't right.");
+  }
+  (await cookies()).set(SESSION_COOKIE, await createSessionToken(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+  });
+  redirect("/admin");
+}
+
+export async function logout() {
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect("/admin/login");
+}
+
+/* -------------------------------- products -------------------------------- */
+
+const SHAPES: ProductShape[] = ["pump", "dropper", "jar", "tube"];
+const HEX = /^#[0-9a-f]{6}$/i;
+
+function str(fd: FormData, key: string, max = 2000) {
+  return String(fd.get(key) ?? "").trim().slice(0, max);
+}
+
+function money(raw: string) {
+  if (raw === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN;
+}
+
+export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run(async () => {
+    const id = str(fd, "id");
+    const name = str(fd, "name", 120);
+    if (!name) return fail("Give the product a name.");
+    const slug = slugify(str(fd, "slug") || name);
+    if (!slug) return fail("The URL name can only use letters and numbers.");
+
+    const price = money(str(fd, "price"));
+    if (price === null || Number.isNaN(price)) return fail("Enter a valid price.");
+    const compareAt = money(str(fd, "compareAt"));
+    if (Number.isNaN(compareAt)) return fail("Enter a valid original price, or leave it empty.");
+    if (compareAt !== null && compareAt <= price) return fail("The original price should be higher than the price.");
+
+    const shape = str(fd, "shape") as ProductShape;
+    const colours = ["bg", "body", "cap", "label"].map((k) => str(fd, `visual_${k}`));
+    if (!SHAPES.includes(shape) || colours.some((c) => !HEX.test(c))) return fail("Check the illustration settings.");
+    const deco = str(fd, "deco");
+
+    const product: Omit<Product, "id"> = {
+      slug,
+      name,
+      subtitle: str(fd, "subtitle", 160),
+      category: str(fd, "category"),
+      size: str(fd, "size", 30).toUpperCase(),
+      price,
+      compareAt,
+      bestSeller: fd.get("bestSeller") === "on",
+      isNew: fd.get("isNew") === "on",
+      published: fd.get("published") === "on",
+      inStock: fd.get("inStock") === "on",
+      description: str(fd, "description", 4000),
+      keyIngredients: str(fd, "keyIngredients")
+        .split(/[,\n]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 20),
+      howToUse: str(fd, "howToUse", 2000),
+      image: str(fd, "image") || null,
+      visual: {
+        shape,
+        bg: colours[0],
+        body: colours[1],
+        cap: colours[2],
+        label: colours[3],
+        deco: deco === "leaf" || deco === "pebbles" ? deco : "none",
+      },
+      position: Number(str(fd, "position")) || 0,
+    };
+
+    const row = { ...productToRow(product), updated_at: new Date().toISOString() };
+
+    if (id) {
+      const { data: before } = await db().from("products").select("slug").eq("id", id).maybeSingle();
+      const { error } = await db().from("products").update(row).eq("id", id);
+      if (error) return fail(friendlyDbError(error.message));
+      // Keep homepage hero slides pointing at the product if its URL name changed.
+      if (before && before.slug !== slug) await renameSlugInContent(before.slug, slug);
+    } else {
+      const { error } = await db().from("products").insert(row);
+      if (error) return fail(friendlyDbError(error.message));
+    }
+
+    updateTag(CATALOG_TAG);
+    redirect(`/admin/products?saved=${encodeURIComponent(name)}`);
+  });
+}
+
+export async function deleteProduct(id: string): Promise<ActionState> {
+  return run(async () => {
+    const { error } = await db().from("products").delete().eq("id", id);
+    if (error) return fail(error.message);
+    updateTag(CATALOG_TAG);
+    return { ok: true, message: "Product deleted." };
+  });
+}
+
+type QuickPatch = Partial<Pick<Product, "price" | "published" | "inStock" | "bestSeller" | "isNew">>;
+
+/** Inline edits from the products table (reprice, toggles). */
+export async function updateProductQuick(id: string, patch: QuickPatch): Promise<ActionState> {
+  return run(async () => {
+    const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (patch.price !== undefined) {
+      const price = money(String(patch.price));
+      if (price === null || Number.isNaN(price)) return fail("Enter a valid price.");
+      row.price = price;
+    }
+    if (patch.published !== undefined) row.published = !!patch.published;
+    if (patch.inStock !== undefined) row.in_stock = !!patch.inStock;
+    if (patch.bestSeller !== undefined) row.best_seller = !!patch.bestSeller;
+    if (patch.isNew !== undefined) row.is_new = !!patch.isNew;
+
+    const { error } = await db().from("products").update(row).eq("id", id);
+    if (error) return fail(error.message);
+    updateTag(CATALOG_TAG);
+    return { ok: true, message: "Saved" };
+  });
+}
+
+/** Raise or lower many prices at once by a percentage. */
+export async function bulkReprice(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run(async () => {
+    const percent = Number(str(fd, "percent"));
+    if (!Number.isFinite(percent) || percent === 0 || percent <= -90 || percent > 500) {
+      return fail("Enter a percentage between -90 and 500 (not 0).");
+    }
+    const category = str(fd, "category");
+    const ending = str(fd, "ending"); // "", "00" or "99"
+
+    let query = db().from("products").select("id, price");
+    if (category) query = query.eq("category", category);
+    const { data, error } = await query;
+    if (error) return fail(error.message);
+    if (!data?.length) return fail("No products matched.");
+
+    const results = await Promise.all(
+      data.map((p) => {
+        let next = Number(p.price) * (1 + percent / 100);
+        if (ending === "00") next = Math.round(next);
+        else if (ending === "99") next = Math.max(0.99, Math.round(next) - 0.01);
+        next = Math.max(0, Math.round(next * 100) / 100);
+        return db().from("products").update({ price: next, updated_at: new Date().toISOString() }).eq("id", p.id);
+      }),
+    );
+    const failed = results.filter((r) => r.error).length;
+    updateTag(CATALOG_TAG);
+    return failed
+      ? fail(`Updated ${data.length - failed} products, ${failed} failed.`)
+      : { ok: true, message: `Updated ${data.length} product prices by ${percent > 0 ? "+" : ""}${percent}%.` };
+  });
+}
+
+/* ------------------------------- categories ------------------------------- */
+
+export async function saveCategory(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run(async () => {
+    const original = str(fd, "originalSlug");
+    const name = str(fd, "name", 80);
+    if (!name) return fail("Give the category a name.");
+    const row = {
+      name,
+      blurb: str(fd, "blurb", 160),
+      image_url: str(fd, "image") || null,
+      position: Number(str(fd, "position")) || 0,
+    };
+
+    if (original) {
+      const { error } = await db().from("categories").update(row).eq("slug", original);
+      if (error) return fail(error.message);
+    } else {
+      const slug = slugify(name);
+      if (!slug) return fail("The name needs at least one letter or number.");
+      const { error } = await db().from("categories").insert({ ...row, slug });
+      if (error) return fail(friendlyDbError(error.message));
+    }
+    updateTag(CATALOG_TAG);
+    return { ok: true, message: original ? "Category saved." : "Category added." };
+  });
+}
+
+export async function deleteCategory(slug: string): Promise<ActionState> {
+  return run(async () => {
+    const { count } = await db().from("products").select("id", { count: "exact", head: true }).eq("category", slug);
+    if (count) return fail(`Move or delete the ${count} product(s) in this category first.`);
+    const { error } = await db().from("categories").delete().eq("slug", slug);
+    if (error) return fail(error.message);
+    updateTag(CATALOG_TAG);
+    return { ok: true, message: "Category deleted." };
+  });
+}
+
+/* --------------------------------- content -------------------------------- */
+
+export async function saveContent(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run(async () => {
+    let parsed: SiteContent;
+    try {
+      parsed = JSON.parse(String(fd.get("payload") ?? ""));
+    } catch {
+      return fail("Couldn't read the form. Please try again.");
+    }
+    const clean = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+    const threshold = Number(parsed.freeShippingThreshold);
+
+    const value: SiteContent = {
+      hero: {
+        eyebrow: clean(parsed.hero?.eyebrow, 60),
+        headline: clean(parsed.hero?.headline, 120) || defaultContent.hero.headline,
+        subtext: clean(parsed.hero?.subtext, 240),
+        slides: (parsed.hero?.slides ?? [])
+          .filter((s) => s && s.productSlug)
+          .slice(0, 6)
+          .map((s) => ({
+            productSlug: clean(s.productSlug, 100),
+            image: clean(s.image, 600) || null,
+            blurb: clean(s.blurb, 200),
+            type: clean(s.type, 40),
+            usedFor: clean(s.usedFor, 40),
+          })),
+      },
+      freeShippingThreshold: Number.isFinite(threshold) && threshold >= 0 ? Math.round(threshold * 100) / 100 : 50,
+    };
+    if (!value.hero.slides.length) return fail("Add at least one hero slide.");
+
+    const { error } = await db()
+      .from("site_content")
+      .upsert({ key: "site", value, updated_at: new Date().toISOString() });
+    if (error) return fail(error.message);
+    updateTag(CONTENT_TAG);
+    return { ok: true, message: "Homepage updated — it's live now." };
+  });
+}
+
+async function renameSlugInContent(from: string, to: string) {
+  const content = await fetchContent();
+  if (!content.hero.slides.some((s) => s.productSlug === from)) return;
+  content.hero.slides = content.hero.slides.map((s) => (s.productSlug === from ? { ...s, productSlug: to } : s));
+  await db().from("site_content").upsert({ key: "site", value: content, updated_at: new Date().toISOString() });
+  updateTag(CONTENT_TAG);
+}
+
+/* --------------------------------- uploads -------------------------------- */
+
+const MAX_UPLOAD = 5 * 1024 * 1024;
+const TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+};
+
+export async function uploadImage(fd: FormData): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
+  try {
+    await guard();
+    const file = fd.get("file");
+    const folder = String(fd.get("folder") ?? "misc").replace(/[^a-z-]/g, "") || "misc";
+    if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose an image." };
+    const ext = TYPES[file.type];
+    if (!ext) return { ok: false, message: "Use a JPG, PNG, WebP or AVIF image." };
+    if (file.size > MAX_UPLOAD) return { ok: false, message: "Images must be under 5 MB." };
+
+    const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await db()
+      .storage.from(MEDIA_BUCKET)
+      .upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
+    if (error) return { ok: false, message: error.message };
+    const { data } = db().storage.from(MEDIA_BUCKET).getPublicUrl(path);
+    return { ok: true, url: data.publicUrl };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Upload failed." };
+  }
+}
+
+/* --------------------------------- starter -------------------------------- */
+
+export async function importStarterCatalog(): Promise<ActionState> {
+  return run(async () => {
+    const { error: catErr } = await db()
+      .from("categories")
+      .upsert(
+        seedCategories.map((c) => ({ slug: c.slug, name: c.name, blurb: c.blurb, position: c.position })),
+        { onConflict: "slug", ignoreDuplicates: true },
+      );
+    if (catErr) return fail(catErr.message);
+
+    const { error: prodErr } = await db()
+      .from("products")
+      .upsert(
+        seedProducts.map((p) => productToRow(p)),
+        { onConflict: "slug", ignoreDuplicates: true },
+      );
+    if (prodErr) return fail(prodErr.message);
+
+    const { data: existing } = await db().from("site_content").select("key").eq("key", "site").maybeSingle();
+    if (!existing) await db().from("site_content").insert({ key: "site", value: defaultContent });
+
+    updateTag(CATALOG_TAG);
+    updateTag(CONTENT_TAG);
+    return { ok: true, message: "Starter catalog imported." };
+  });
+}
+
+function friendlyDbError(message: string) {
+  if (message.includes("duplicate key") && message.includes("slug")) {
+    return "Another item already uses that URL name. Change the name or URL name.";
+  }
+  if (message.includes("violates foreign key")) return "Pick a category that exists.";
+  return message;
+}

@@ -1,0 +1,42 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [
+  { href: "/admin", label: "Dashboard", exact: true },
+  { href: "/admin/products", label: "Products" },
+  { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/homepage", label: "Homepage & settings" },
+];
+
+export function AdminNav() {
+  const pathname = usePathname();
+  return <NavList isActive={(href, exact) => (exact ? pathname === href : pathname.startsWith(href))} />;
+}
+
+/** Static version used while the current path is resolving. */
+export function AdminNavFallback() {
+  return <NavList isActive={() => false} />;
+}
+
+function NavList({ isActive }: { isActive: (href: string, exact?: boolean) => boolean }) {
+  return (
+    <nav className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-col">
+      {links.map((l) => {
+        const active = isActive(l.href, l.exact);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            className={`shrink-0 rounded-full px-4 py-2.5 text-sm transition ${
+              active ? "bg-ink text-white" : "text-ink-soft hover:bg-cream hover:text-ink"
+            }`}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@theme {
+  /* ivhu palette: warm, earthy neutrals with soft botanical accents */
+  --color-ink: #1c1b18;
+  --color-ink-soft: #4a4740;
+  --color-stone: #8b867c;
+  --color-cream: #f5f2ec;
+  --color-sand: #ebe5da;
+  --color-sage: #dfe7d4;
+  --color-sage-deep: #61775a;
+  --color-blush: #f2e2d7;
+  --color-clay: #a86b4c;
+
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.6s ease both;
+  --animate-drift: drift 22s ease-in-out infinite;
+  --animate-drift-slow: drift 30s ease-in-out infinite reverse;
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-breathe: breathe 6s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(6%, -8%) scale(1.08);
+  }
+  66% {
+    transform: translate(-5%, 6%) scale(0.95);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.86);
+    opacity: 0.65;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-sage);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ---------- Product illustration motion (SVG groups) ---------- */
+.svg-float,
+.svg-lift,
+.svg-shadow,
+.svg-shadow-hover,
+.svg-sway {
+  transform-box: fill-box;
+}
+.svg-float {
+  animation: float 6s ease-in-out infinite;
+}
+.svg-shadow {
+  transform-origin: center;
+  animation: shadow 6s ease-in-out infinite;
+}
+.svg-lift,
+.svg-shadow-hover {
+  transform-origin: center;
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.8s ease;
+}
+.group:hover .svg-lift {
+  transform: translateY(-14px);
+}
+.group:hover .svg-shadow-hover {
+  transform: scaleX(0.85);
+  opacity: 0.6;
+}
+.svg-sway {
+  transform-origin: 30% 100%;
+  animation: sway 5s ease-in-out infinite;
+}
+
+/* ---------- Scroll reveal (see components/scroll-reveal.tsx) ---------- */
+/* Hidden until ScrollReveal animates it in (no-JS visitors see everything immediately). */
+@media (scripting: enabled) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

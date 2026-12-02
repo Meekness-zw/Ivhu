@@ -1,0 +1,249 @@
+"use client";
+
+import Link from "next/link";
+import { startTransition, useActionState, useState } from "react";
+import { saveProduct } from "@/app/admin/actions";
+import { ProductCard } from "@/components/product-card";
+import { CartProvider } from "@/components/cart-provider";
+import { slugify } from "@/lib/format";
+import type { Category, Product, ProductShape, ProductVisualStyle } from "@/lib/types";
+import { ImageUpload } from "./image-upload";
+import { Field, inputClass, Notice, Panel, SubmitButton, Toggle } from "./ui";
+
+const SHAPES: { value: ProductShape; label: string }[] = [
+  { value: "pump", label: "Pump bottle" },
+  { value: "dropper", label: "Dropper" },
+  { value: "jar", label: "Jar" },
+  { value: "tube", label: "Tube" },
+];
+
+const DEFAULT_VISUAL: ProductVisualStyle = {
+  shape: "pump",
+  bg: "#ebe5da",
+  body: "#fbfaf7",
+  cap: "#1c1b18",
+  label: "#ffffff",
+  deco: "none",
+};
+
+type Props = { product: Product | null; categories: Category[]; nextPosition: number };
+
+export function ProductForm({ product, categories, nextPosition }: Props) {
+  const [state, action, pending] = useActionState(saveProduct, null);
+
+  // Live values used for the preview card.
+  const [name, setName] = useState(product?.name ?? "");
+  const [slug, setSlug] = useState(product?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(!!product);
+  const [subtitle, setSubtitle] = useState(product?.subtitle ?? "");
+  const [price, setPrice] = useState(product ? product.price.toFixed(2) : "");
+  const [compareAt, setCompareAt] = useState(product?.compareAt ? product.compareAt.toFixed(2) : "");
+  const [size, setSize] = useState(product?.size ?? "");
+  const [image, setImage] = useState<string | null>(product?.image ?? null);
+  const [visual, setVisual] = useState<ProductVisualStyle>(product?.visual ?? DEFAULT_VISUAL);
+  const [inStock, setInStock] = useState(product?.inStock ?? true);
+  const [isNew, setIsNew] = useState(product?.isNew ?? !product);
+
+  const preview: Product = {
+    id: product?.id ?? "preview",
+    slug: slug || "preview",
+    name: name || "Product name",
+    subtitle: subtitle || "Short description",
+    category: "",
+    size: size.toUpperCase() || "50ML",
+    price: Number(price) || 0,
+    compareAt: Number(compareAt) > Number(price) ? Number(compareAt) : null,
+    isNew,
+    inStock,
+    published: true,
+    description: "",
+    keyIngredients: [],
+    howToUse: "",
+    visual,
+    image,
+    position: 0,
+  };
+
+  return (
+    <form
+      // Submit manually so the form isn't cleared if saving fails.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="grid gap-3 xl:grid-cols-[1fr_340px]"
+    >
+      <input type="hidden" name="id" value={product?.id ?? ""} />
+      <input type="hidden" name="position" value={product?.position ?? nextPosition} />
+
+      <div className="space-y-3">
+        <Panel title="Details">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" className="sm:col-span-2">
+              <input
+                name="name"
+                required
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (!slugTouched) setSlug(slugify(e.target.value));
+                }}
+                placeholder="Marula Glow Oil"
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Short description" hint="Shown under the name on product cards.">
+              <input name="subtitle" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Fast-absorbing face oil" className={inputClass} />
+            </Field>
+            <Field label="Category">
+              <select name="category" defaultValue={product?.category ?? categories[0]?.slug ?? ""} className={inputClass}>
+                {categories.length === 0 && <option value="">Create a category first</option>}
+                {categories.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Size" hint="e.g. 30ML, 50G">
+              <input name="size" value={size} onChange={(e) => setSize(e.target.value)} placeholder="30ML" className={inputClass} />
+            </Field>
+            <Field label="URL name" hint={`ivhu store link: /products/${slug || "…"}`}>
+              <input
+                name="slug"
+                value={slug}
+                onChange={(e) => {
+                  setSlugTouched(true);
+                  setSlug(slugify(e.target.value));
+                }}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        </Panel>
+
+        <Panel title="Pricing">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Price ($)">
+              <input
+                name="price"
+                required
+                inputMode="decimal"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="28.00"
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Original price ($)" hint="Optional. Fill in to show the product as on sale.">
+              <input name="compareAt" inputMode="decimal" value={compareAt} onChange={(e) => setCompareAt(e.target.value)} className={inputClass} />
+            </Field>
+          </div>
+        </Panel>
+
+        <Panel title="Product page content">
+          <div className="space-y-4">
+            <Field label="Description">
+              <textarea name="description" rows={4} defaultValue={product?.description} className={inputClass} />
+            </Field>
+            <Field label="Key ingredients" hint="Separate with commas.">
+              <input name="keyIngredients" defaultValue={product?.keyIngredients.join(", ")} placeholder="Marula oil, Vitamin E" className={inputClass} />
+            </Field>
+            <Field label="How to use">
+              <textarea name="howToUse" rows={3} defaultValue={product?.howToUse} className={inputClass} />
+            </Field>
+          </div>
+        </Panel>
+
+        <Panel title="Illustration" description="Used whenever there's no photo. Pick a packaging shape and colours.">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Shape">
+              <select
+                name="shape"
+                value={visual.shape}
+                onChange={(e) => setVisual({ ...visual, shape: e.target.value as ProductShape })}
+                className={inputClass}
+              >
+                {SHAPES.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Decoration">
+              <select
+                name="deco"
+                value={visual.deco ?? "none"}
+                onChange={(e) => setVisual({ ...visual, deco: e.target.value as ProductVisualStyle["deco"] })}
+                className={inputClass}
+              >
+                <option value="none">None</option>
+                <option value="pebbles">Pebbles</option>
+                <option value="leaf">Leaf</option>
+              </select>
+            </Field>
+            <div className="grid grid-cols-4 gap-2 sm:col-span-3">
+              {(["bg", "body", "cap", "label"] as const).map((key) => (
+                <label key={key} className="block text-xs text-stone">
+                  {{ bg: "Background", body: "Bottle", cap: "Cap", label: "Label" }[key]}
+                  <input
+                    type="color"
+                    name={`visual_${key}`}
+                    value={visual[key]}
+                    onChange={(e) => setVisual({ ...visual, [key]: e.target.value })}
+                    className="mt-1 block h-11 w-full cursor-pointer rounded-xl bg-cream/70 p-1 ring-1 ring-black/5"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        </Panel>
+      </div>
+
+      <div className="space-y-3 xl:sticky xl:top-5 xl:self-start">
+        <Panel title="Photo">
+          <ImageUpload
+            name="image"
+            value={image}
+            onChange={setImage}
+            folder="products"
+            label=""
+            emptyHint="Portrait photos (4:5) look best"
+          />
+        </Panel>
+
+        <Panel title="Visibility">
+          <div className="flex flex-col gap-3">
+            <Toggle name="published" label="Show in store" defaultChecked={product?.published ?? true} />
+            <Toggle name="inStock" label="In stock" checked={inStock} onChange={setInStock} />
+            <Toggle name="bestSeller" label="Best seller" defaultChecked={product?.bestSeller ?? false} />
+            <Toggle name="isNew" label="Mark as new" checked={isNew} onChange={setIsNew} />
+          </div>
+        </Panel>
+
+        <Panel title="Preview">
+          {/* Preview only — the add-to-bag button here does nothing. */}
+          <CartProvider products={[]} freeShippingThreshold={0}>
+            <div className="pointer-events-none">
+              <ProductCard product={preview} />
+            </div>
+          </CartProvider>
+        </Panel>
+
+        <div className="space-y-3">
+          <Notice state={state} />
+          <div className="flex gap-2">
+            <SubmitButton pending={pending} className="flex-1">
+              {product ? "Save changes" : "Add product"}
+            </SubmitButton>
+            <Link href="/admin/products" className="inline-flex h-11 items-center rounded-full px-5 text-sm ring-1 ring-black/10 hover:bg-white">
+              Cancel
+            </Link>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}

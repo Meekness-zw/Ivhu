@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { useCart } from "./cart-provider";
+import { ProductVisual } from "./product-visual";
+import { reveal } from "@/lib/reveal";
+import { ArrowRight, Bag } from "./icons";
+import { formatPrice } from "@/lib/format";
+import type { Product } from "@/lib/types";
+
+type Props = {
+  product: Product;
+  className?: string;
+  /** Position in a list — enables a staggered fade-in as the card scrolls into view. */
+  index?: number;
+  columns?: number;
+};
+
+export function ProductCard({ product, className = "", index, columns = 4 }: Props) {
+  const { add } = useCart();
+  const href = `/products/${product.slug}`;
+
+  return (
+    <article
+      {...(index !== undefined ? reveal(index, 90, columns) : {})}
+      className={`group @container rounded-[30px] bg-white p-2 ring-1 ring-black/[0.04] ${className}`}
+    >
+      <div className="relative overflow-hidden rounded-[24px]">
+        <Link href={href} aria-label={product.name} className="block">
+          <ProductVisual
+            product={product}
+            motion="hover"
+            className="aspect-[4/5] w-full transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
+          />
+        </Link>
+
+        {(!product.inStock || product.isNew || product.compareAt) && (
+          <span className="absolute top-4 left-4 rounded-full bg-white/80 px-3 py-1 text-[11px] tracking-wide backdrop-blur">
+            {!product.inStock ? "Sold out" : product.compareAt ? "Sale" : "New"}
+          </span>
+        )}
+
+        <button
+          onClick={() => add(product.slug)}
+          disabled={!product.inStock}
+          className="absolute top-3 right-3 disabled:pointer-events-none disabled:opacity-40 grid size-11 place-items-center rounded-full bg-white text-ink shadow-sm transition duration-300 hover:scale-110 hover:rotate-[-8deg] hover:bg-ink hover:text-white active:scale-95"
+          aria-label={`Add ${product.name} to bag`}
+        >
+          <Bag width={18} height={18} />
+        </button>
+
+        <div className="absolute inset-x-3 bottom-3 flex translate-y-1 items-center gap-2 transition duration-500 ease-out group-hover:translate-y-0">
+          <Link
+            href={href}
+            className="flex flex-1 items-center justify-end rounded-full bg-white/55 py-1 pr-1 pl-4 text-sm text-ink/80 backdrop-blur-md transition hover:bg-white/85 @[16rem]:justify-between"
+          >
+            <span className="hidden @[16rem]:inline">Shop now</span>
+            <span className="grid size-8 place-items-center rounded-full bg-white text-ink transition duration-300 group-hover:translate-x-0.5">
+              <ArrowRight width={15} height={15} />
+            </span>
+          </Link>
+          <span className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm text-white tabular-nums">
+            {formatPrice(product.price)}
+            {product.compareAt && (
+              <span className="hidden text-xs text-white/50 line-through @[19rem]:inline">
+                {formatPrice(product.compareAt)}
+              </span>
+            )}
+          </span>
+        </div>
+      </div>
+
+      <Link href={href} className="mt-2 flex items-start justify-between gap-3 rounded-[22px] bg-cream/70 px-5 py-4 transition-colors duration-500 group-hover:bg-sage/50">
+        <div className="min-w-0">
+          <h3 className="truncate text-lg leading-snug tracking-tight">{product.name}</h3>
+          <p className="truncate text-sm text-stone">{product.subtitle}</p>
+        </div>
+        <span className="mt-1 shrink-0 border-b border-ink text-xs font-medium">{product.size}</span>
+      </Link>
+    </article>
+  );
+}
