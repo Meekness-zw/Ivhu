@@ -71,7 +71,7 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
           <p
             role="status"
             key={message.text}
-            className={`animate-fade-in self-center text-sm sm:ml-auto ${message.ok ? "text-sage-deep" : "text-[#8a3b22]"}`}
+            className={`animate-fade-in self-center text-sm sm:ml-auto ${message.ok ? "text-ink-soft" : "text-[#8a3b22]"}`}
           >
             {message.text}
           </p>
@@ -166,7 +166,7 @@ function PriceInput({ product, onSave }: { product: Product; onSave: (price: num
         onBlur={commit}
         onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
         aria-label={`Price of ${product.name}`}
-        className="w-20 rounded-xl bg-cream/70 px-2.5 py-2 tabular-nums ring-1 ring-black/5 outline-none focus:bg-white focus:ring-2 focus:ring-sage-deep/40"
+        className="w-20 rounded-xl bg-cream/70 px-2.5 py-2 tabular-nums ring-1 ring-black/5 outline-none focus:bg-white focus:ring-2 focus:ring-caramel/40"
       />
       {product.compareAt ? <span className="text-xs text-stone line-through">{formatPrice(product.compareAt)}</span> : null}
     </div>

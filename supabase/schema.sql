@@ -29,7 +29,7 @@ create table if not exists public.products (
   key_ingredients  text[] not null default '{}',
   how_to_use       text not null default '',
   image_url        text,
-  visual           jsonb not null default '{"shape":"pump","bg":"#ebe5da","body":"#fbfaf7","cap":"#1c1b18","label":"#ffffff","deco":"none"}',
+  visual           jsonb not null default '{"shape":"pump","bg":"#f6ebdd","body":"#fbf6ef","cap":"#3b2116","label":"#ffffff","deco":"none"}',
   position         integer not null default 0,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()

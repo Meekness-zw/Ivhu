@@ -1,16 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  /* ivhu palette: warm, earthy neutrals with soft botanical accents */
-  --color-ink: #1c1b18;
-  --color-ink-soft: #4a4740;
-  --color-stone: #8b867c;
-  --color-cream: #f5f2ec;
-  --color-sand: #ebe5da;
-  --color-sage: #dfe7d4;
-  --color-sage-deep: #61775a;
-  --color-blush: #f2e2d7;
-  --color-clay: #a86b4c;
+  /* ivhu palette: rich earth browns */
+  --color-ink: #3b2116; /* chocolate — main text, dark buttons, footer */
+  --color-ink-soft: #70452d; /* walnut — secondary text, hovers, newsletter */
+  --color-caramel: #b98760; /* caramel — accents: toggles, progress, stars, badges */
+  --color-sand: #dcc0a3; /* latte — soft panels, chips, hovers */
+  --color-cream: #f6ebdd; /* cream — page background */
+  /* Muted text (captions, hints). Darker than caramel so small text stays readable (WCAG AA). */
+  --color-stone: #7e5c43;
 
   --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
@@ -125,7 +123,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-sage);
+  background: var(--color-sand);
 }
 
 .no-scrollbar {

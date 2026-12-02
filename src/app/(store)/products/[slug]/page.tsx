@@ -102,7 +102,7 @@ async function ProductContent({ params }: Props) {
 
           <div className="mt-6 flex flex-wrap gap-2">
             {product.keyIngredients.map((i) => (
-              <span key={i} className="rounded-full bg-sage px-3 py-1.5 text-xs text-sage-deep">
+              <span key={i} className="rounded-full bg-sand px-3 py-1.5 text-xs text-ink-soft">
                 {i}
               </span>
             ))}

@@ -16,7 +16,7 @@ export function Newsletter() {
       className="flex w-full max-w-md items-center gap-2 rounded-full bg-white p-1.5 ring-1 ring-black/5"
     >
       {done ? (
-        <p className="flex h-11 flex-1 items-center px-4 text-sm text-sage-deep">
+        <p className="flex h-11 flex-1 items-center px-4 text-sm text-ink-soft">
           Welcome to ivhu — check your inbox ✦
         </p>
       ) : (

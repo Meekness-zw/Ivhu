@@ -115,7 +115,7 @@ async function Dashboard() {
 function AttentionItem({ href, label, tag }: { href: string; label: string; tag: string }) {
   return (
     <li>
-      <Link href={href} className="flex items-center justify-between rounded-2xl bg-cream/70 px-4 py-3 transition hover:bg-sage/60">
+      <Link href={href} className="flex items-center justify-between rounded-2xl bg-cream/70 px-4 py-3 transition hover:bg-sand/60">
         <span>{label}</span>
         <span className="text-xs text-stone">{tag}</span>
       </Link>
@@ -125,7 +125,7 @@ function AttentionItem({ href, label, tag }: { href: string; label: string; tag:
 
 function QuickLink({ href, title, text }: { href: string; title: string; text: string }) {
   return (
-    <Link href={href} className="rounded-2xl bg-cream/70 p-4 transition hover:bg-sage/60">
+    <Link href={href} className="rounded-2xl bg-cream/70 p-4 transition hover:bg-sand/60">
       <p>{title}</p>
       <p className="text-xs text-stone">{text}</p>
     </Link>

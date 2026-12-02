@@ -213,10 +213,10 @@ function Label({
 function Pebbles() {
   return (
     <g>
-      <ellipse cx="300" cy="426" rx="34" ry="16" fill="#cfc8bd" />
+      <ellipse cx="300" cy="426" rx="34" ry="16" fill="#d9c3aa" />
       <ellipse cx="294" cy="420" rx="20" ry="6" fill="#ffffff" opacity="0.35" />
-      <ellipse cx="96" cy="430" rx="22" ry="11" fill="#bdb5a8" />
-      <ellipse cx="334" cy="434" rx="14" ry="7" fill="#a8a093" />
+      <ellipse cx="96" cy="430" rx="22" ry="11" fill="#c7a585" />
+      <ellipse cx="334" cy="434" rx="14" ry="7" fill="#b98760" />
     </g>
   );
 }

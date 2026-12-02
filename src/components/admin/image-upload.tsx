@@ -76,7 +76,7 @@ export function ImageUpload({ name, value, onChange, folder, label = "Photo", as
           handle(e.dataTransfer.files[0]);
         }}
         className={`group relative overflow-hidden rounded-2xl ring-1 transition ${aspect} ${
-          dragging ? "bg-sage ring-2 ring-sage-deep" : "bg-cream/70 ring-black/5"
+          dragging ? "bg-sand ring-2 ring-caramel" : "bg-cream/70 ring-black/5"
         }`}
       >
         {value ? (

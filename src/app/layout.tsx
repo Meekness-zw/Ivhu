@@ -17,7 +17,7 @@ const serif = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: {
-    default: "ivhu — skincare from the earth",
+    default: "ivhu",
     template: "%s · ivhu",
   },
   description:

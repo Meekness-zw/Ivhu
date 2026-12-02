@@ -29,7 +29,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
     keyIngredients: ["Marula oil", "Vitamin E", "Rosehip oil"],
     howToUse:
       "Warm 3–4 drops between your palms and press gently into clean skin, morning or night. Use as the last step of your routine.",
-    visual: { shape: "dropper", bg: "#f2e2d7", body: "#c48a62", cap: "#2a2420", label: "#f7efe6", deco: "pebbles" },
+    visual: { shape: "dropper", bg: "#f2e3d1", body: "#b98760", cap: "#3b2116", label: "#f6ebdd", deco: "pebbles" },
   },
   {
     slug: "baobab-cleansing-gel",
@@ -43,7 +43,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
       "A soft, low-foam gel that lifts away sunscreen, make-up and the day without stripping. Baobab and oat keep skin calm and comfortable after every rinse.",
     keyIngredients: ["Baobab seed oil", "Colloidal oat", "Glycerin"],
     howToUse: "Massage one pump onto damp skin for 30 seconds, then rinse with lukewarm water. Use morning and evening.",
-    visual: { shape: "pump", bg: "#dfe7d4", body: "#f7f5ef", cap: "#61775a", label: "#ffffff", deco: "leaf" },
+    visual: { shape: "pump", bg: "#e9d6c0", body: "#fbf6ef", cap: "#70452d", label: "#ffffff", deco: "leaf" },
   },
   {
     slug: "rooibos-calm-serum",
@@ -57,7 +57,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
       "A water-light serum that leans on rooibos and niacinamide to tame redness, even tone and defend against daily stressors.",
     keyIngredients: ["Rooibos extract", "Niacinamide 4%", "Panthenol"],
     howToUse: "Apply 2–3 drops to clean skin before moisturiser. Suitable for morning and night use.",
-    visual: { shape: "dropper", bg: "#efe4d2", body: "#efe7db", cap: "#9b5b3a", label: "#ffffff", deco: "none" },
+    visual: { shape: "dropper", bg: "#dcc0a3", body: "#f6ebdd", cap: "#70452d", label: "#ffffff", deco: "none" },
   },
   {
     slug: "shea-cloud-cream",
@@ -71,7 +71,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
       "A whipped, cushiony cream that melts into skin overnight. Unrefined shea and ceramides rebuild the barrier so you wake up soft, plump and rested.",
     keyIngredients: ["Shea butter", "Ceramide complex", "Squalane"],
     howToUse: "Scoop a pea-sized amount and smooth over face and neck as the final step of your evening routine.",
-    visual: { shape: "jar", bg: "#e9e5df", body: "#fbfaf7", cap: "#cdbfac", label: "#fbfaf7", deco: "pebbles" },
+    visual: { shape: "jar", bg: "#efe2d2", body: "#fbf6ef", cap: "#dcc0a3", label: "#fbf6ef", deco: "pebbles" },
   },
   {
     slug: "aloe-dew-gel-cream",
@@ -85,7 +85,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
       "A bouncy gel-cream for skin that wants water, not weight. Aloe and hyaluronic acid deliver an instant drink and a fresh, dewy finish that sits beautifully under SPF.",
     keyIngredients: ["Aloe vera", "Hyaluronic acid", "Cucumber water"],
     howToUse: "Smooth a small amount over face and neck after serum, morning and night.",
-    visual: { shape: "tube", bg: "#dbe6df", body: "#fbfbf8", cap: "#86a294", label: "#fbfbf8", deco: "leaf" },
+    visual: { shape: "tube", bg: "#e4cfb6", body: "#fbf6ef", cap: "#b98760", label: "#fbf6ef", deco: "leaf" },
   },
   {
     slug: "kalahari-body-wash",
@@ -99,7 +99,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
       "A creamy, softly scented wash with Kalahari melon oil that cleanses without that tight, squeaky feeling. Made for hands, body and every day.",
     keyIngredients: ["Kalahari melon oil", "Coconut-derived cleansers", "Lemongrass"],
     howToUse: "Lather onto wet skin and rinse well. Follow with Shea & Cocoa Body Butter.",
-    visual: { shape: "pump", bg: "#f3e8d8", body: "#e7d2b6", cap: "#201e1b", label: "#faf5ec", deco: "pebbles" },
+    visual: { shape: "pump", bg: "#f3e6d6", body: "#dcc0a3", cap: "#3b2116", label: "#f6ebdd", deco: "pebbles" },
   },
   {
     slug: "ivhu-earth-clay-mask",
@@ -114,7 +114,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
     keyIngredients: ["Kaolin & red clay", "Moringa oil", "Willow bark"],
     howToUse:
       "Apply an even layer to clean skin, leave for 8–10 minutes, then rinse with warm water. Use 1–2 times a week.",
-    visual: { shape: "jar", bg: "#ecdccf", body: "#a86b4c", cap: "#f6f1ea", label: "#a86b4c", deco: "none" },
+    visual: { shape: "jar", bg: "#e9d3bd", body: "#70452d", cap: "#f6ebdd", label: "#70452d", deco: "none" },
   },
   {
     slug: "sun-veil-spf-30",
@@ -128,7 +128,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
       "A sheer, mineral sunscreen with zero white cast on deeper skin tones. Light, breathable protection you will actually want to wear every day.",
     keyIngredients: ["Zinc oxide", "Baobab oil", "Vitamin C"],
     howToUse: "Apply generously as the last step of your morning routine. Reapply every two hours in direct sun.",
-    visual: { shape: "tube", bg: "#f4ead3", body: "#fffdf6", cap: "#d2a446", label: "#fffdf6", deco: "pebbles" },
+    visual: { shape: "tube", bg: "#f6ebdd", body: "#fffdf8", cap: "#b98760", label: "#fffdf8", deco: "pebbles" },
   },
   {
     slug: "shea-cocoa-body-butter",
@@ -142,7 +142,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
       "A rich, slow-melting butter for elbows, knees and everything in between. Shea and cocoa seal in moisture for a soft, satin finish that lasts all day.",
     keyIngredients: ["Shea butter", "Cocoa butter", "Baobab oil"],
     howToUse: "Massage into skin straight after showering, while skin is still slightly damp.",
-    visual: { shape: "jar", bg: "#efe1cf", body: "#5a3d2e", cap: "#efe4d4", label: "#5a3d2e", deco: "leaf" },
+    visual: { shape: "jar", bg: "#eadbc8", body: "#3b2116", cap: "#dcc0a3", label: "#3b2116", deco: "leaf" },
   },
 ];
 

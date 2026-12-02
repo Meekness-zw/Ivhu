@@ -106,7 +106,7 @@ export default async function Home() {
               <div key={c.slug} {...reveal(i, 110)} className="w-[72%] shrink-0 snap-start sm:w-[45%] md:w-auto">
               <Link
                 href={`/shop?category=${c.slug}`}
-                className="group block rounded-[30px] bg-white p-2 ring-1 ring-black/[0.04] transition duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-28px_rgba(28,27,24,0.3)]"
+                className="group block rounded-[30px] bg-white p-2 ring-1 ring-black/[0.04] transition duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-28px_rgba(59,33,22,0.3)]"
               >
                 <div className="flex items-start justify-between px-4 pt-3 pb-4">
                   <div>
@@ -140,9 +140,9 @@ export default async function Home() {
       {/* Story */}
       <section id="story" className="scroll-mt-24 px-3 pt-24 sm:px-5 sm:pt-32">
         <div className="mx-auto grid max-w-[1400px] gap-3 lg:grid-cols-[1.1fr_1fr]">
-          <div data-reveal className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-sage p-8 sm:p-12">
+          <div data-reveal className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-sand p-8 sm:p-12">
             <div aria-hidden className="animate-drift pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/35 blur-3xl" />
-            <p className="relative text-sm text-sage-deep">/ Our story</p>
+            <p className="relative text-sm text-ink-soft">/ Our story</p>
             <div className="relative mt-16">
               <h2 className="text-4xl leading-[1.05] tracking-[-0.03em] sm:text-6xl">
                 <span className="font-serif italic">ivhu</span> means earth.
@@ -189,7 +189,7 @@ export default async function Home() {
                 { icon: Drop, label: "Dermatologist tested" },
                 { icon: Sparkle, label: "All skin tones" },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-2 rounded-2xl bg-cream px-2 py-4 transition duration-500 hover:-translate-y-1 hover:bg-sage">
+                <div key={label} className="flex flex-col items-center gap-2 rounded-2xl bg-cream px-2 py-4 transition duration-500 hover:-translate-y-1 hover:bg-sand">
                   <Icon width={20} height={20} />
                   {label}
                 </div>
@@ -212,7 +212,7 @@ export default async function Home() {
             {reviews.map((r, i) => (
               <figure key={r.name} {...reveal(i, 120, 3)} className="flex flex-col justify-between rounded-[30px] bg-white p-8">
                 <div>
-                  <p aria-label="5 out of 5 stars" className="text-sm tracking-[0.2em] text-clay">
+                  <p aria-label="5 out of 5 stars" className="text-sm tracking-[0.2em] text-caramel">
                     ★★★★★
                   </p>
                   <blockquote className="mt-5 text-xl leading-snug tracking-tight">“{r.quote}”</blockquote>
@@ -229,16 +229,16 @@ export default async function Home() {
 
       {/* Newsletter */}
       <section className="px-3 pt-24 pb-3 sm:px-5 sm:pt-32">
-        <div data-reveal className="relative mx-auto flex max-w-[1400px] flex-col items-center overflow-hidden rounded-[36px] bg-blush px-6 py-16 text-center sm:py-20">
+        <div data-reveal className="relative mx-auto flex max-w-[1400px] flex-col items-center overflow-hidden rounded-[36px] bg-ink-soft px-6 py-16 text-center text-cream sm:py-20">
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="animate-drift absolute -bottom-24 -left-10 size-96 rounded-full bg-white/40 blur-3xl" />
-            <div className="animate-drift-slow absolute -top-16 right-10 size-72 rounded-full bg-sage/60 blur-3xl" />
+            <div className="animate-drift absolute -bottom-24 -left-10 size-96 rounded-full bg-caramel/40 blur-3xl" />
+            <div className="animate-drift-slow absolute -top-16 right-10 size-72 rounded-full bg-sand/20 blur-3xl" />
           </div>
-          <p className="relative text-sm text-clay">/ Join the circle</p>
+          <p className="relative text-sm text-sand">/ Join the circle</p>
           <h2 className="relative mt-4 max-w-2xl text-4xl leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-            Get <span className="font-serif italic">10% off</span> your first order
+            Get <span className="font-serif italic text-sand">10% off</span> your first order
           </h2>
-          <p className="relative mt-4 max-w-md text-ink-soft">
+          <p className="relative mt-4 max-w-md text-cream/80">
             Skincare tips, new launches and early access — delivered gently, never too often.
           </p>
           <div className="relative mt-8 flex w-full justify-center">

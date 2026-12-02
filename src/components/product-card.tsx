@@ -70,7 +70,7 @@ export function ProductCard({ product, className = "", index, columns = 4 }: Pro
         </div>
       </div>
 
-      <Link href={href} className="mt-2 flex items-start justify-between gap-3 rounded-[22px] bg-cream/70 px-5 py-4 transition-colors duration-500 group-hover:bg-sage/50">
+      <Link href={href} className="mt-2 flex items-start justify-between gap-3 rounded-[22px] bg-cream/70 px-5 py-4 transition-colors duration-500 group-hover:bg-sand/50">
         <div className="min-w-0">
           <h3 className="truncate text-lg leading-snug tracking-tight">{product.name}</h3>
           <p className="truncate text-sm text-stone">{product.subtitle}</p>

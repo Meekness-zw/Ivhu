@@ -4,7 +4,7 @@ import { useFormStatus } from "react-dom";
 import type { ReactNode } from "react";
 
 export const inputClass =
-  "w-full rounded-2xl bg-cream/70 px-4 py-3 text-sm ring-1 ring-black/5 outline-none transition placeholder:text-stone focus:bg-white focus:ring-2 focus:ring-sage-deep/40";
+  "w-full rounded-2xl bg-cream/70 px-4 py-3 text-sm ring-1 ring-black/5 outline-none transition placeholder:text-stone focus:bg-white focus:ring-2 focus:ring-caramel/40";
 
 export function PageHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
@@ -73,7 +73,7 @@ export function Notice({ state }: { state: { ok: boolean; message?: string } | n
   return (
     <p
       role="status"
-      className={`animate-fade-in rounded-2xl px-4 py-3 text-sm ${state.ok ? "bg-sage text-sage-deep" : "bg-[#f6dcd3] text-[#8a3b22]"}`}
+      className={`animate-fade-in rounded-2xl px-4 py-3 text-sm ${state.ok ? "bg-sand text-ink-soft" : "bg-[#f6dcd3] text-[#8a3b22]"}`}
     >
       {state.message}
     </p>
@@ -110,7 +110,7 @@ export function Toggle({
           onChange={(e) => onChange?.(e.target.checked)}
           className="peer sr-only"
         />
-        <span className="h-6 w-10 rounded-full bg-sand transition peer-checked:bg-sage-deep peer-focus-visible:ring-2 peer-focus-visible:ring-sage-deep/40" />
+        <span className="h-6 w-10 rounded-full bg-sand transition peer-checked:bg-caramel peer-focus-visible:ring-2 peer-focus-visible:ring-caramel/40" />
         <span className="absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4" />
       </span>
       <span className={hideLabel ? "sr-only" : ""}>{label}</span>

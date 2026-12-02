@@ -37,7 +37,7 @@ export function Header({ categories }: { categories: Category[] }) {
       <div
         className={`relative mx-auto flex max-w-[1400px] items-center justify-between rounded-full p-2 ring-1 backdrop-blur-xl transition-all duration-500 ease-out ${
           scrolled
-            ? "bg-white/75 shadow-[0_12px_40px_-20px_rgba(28,27,24,0.25)] ring-black/5"
+            ? "bg-white/75 shadow-[0_12px_40px_-20px_rgba(59,33,22,0.25)] ring-black/5"
             : "bg-white/90 ring-black/[0.03]"
         }`}
       >
@@ -83,7 +83,7 @@ export function Header({ categories }: { categories: Category[] }) {
               {count > 0 && (
                 <span
                   key={count}
-                  className="animate-pop absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-sage text-[10px] font-medium text-ink ring-2 ring-white"
+                  className="animate-pop absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-caramel text-[10px] font-medium text-white ring-2 ring-white"
                 >
                   {count}
                 </span>

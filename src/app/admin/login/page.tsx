@@ -11,8 +11,8 @@ export default function LoginPage() {
   return (
     <main className="relative flex flex-1 items-center justify-center overflow-hidden p-4">
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="animate-drift absolute top-10 left-1/4 size-96 rounded-full bg-sage/70 blur-3xl" />
-        <div className="animate-drift-slow absolute right-1/4 bottom-10 size-80 rounded-full bg-blush blur-3xl" />
+        <div className="animate-drift absolute top-10 left-1/4 size-96 rounded-full bg-sand/70 blur-3xl" />
+        <div className="animate-drift-slow absolute right-1/4 bottom-10 size-80 rounded-full bg-caramel/30 blur-3xl" />
       </div>
       <div className="animate-fade-up relative w-full max-w-sm rounded-[32px] bg-white p-8 ring-1 ring-black/[0.04]">
         <LogoMark className="size-12" />

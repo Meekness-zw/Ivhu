@@ -68,7 +68,7 @@ export function CartDrawer() {
           </p>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-sand">
             <div
-              className="h-full rounded-full bg-sage-deep transition-all duration-500"
+              className="h-full rounded-full bg-caramel transition-all duration-500"
               style={{ width: `${progress * 100}%` }}
             />
           </div>

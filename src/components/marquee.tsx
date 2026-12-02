@@ -18,7 +18,7 @@ export function Marquee() {
           <span className={`px-8 text-3xl tracking-tight sm:text-5xl ${i % 2 ? "font-serif italic" : ""}`}>
             {item}
           </span>
-          <span className="text-xl text-sage-deep">✦</span>
+          <span className="text-xl text-caramel">✦</span>
         </li>
       ))}
     </ul>

@@ -19,9 +19,9 @@ const SHAPES: { value: ProductShape; label: string }[] = [
 
 const DEFAULT_VISUAL: ProductVisualStyle = {
   shape: "pump",
-  bg: "#ebe5da",
+  bg: "#f6ebdd",
   body: "#fbfaf7",
-  cap: "#1c1b18",
+  cap: "#3b2116",
   label: "#ffffff",
   deco: "none",
 };
