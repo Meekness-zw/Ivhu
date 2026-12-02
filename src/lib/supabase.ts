@@ -11,7 +11,7 @@ let client: SupabaseClient | null = null;
 
 /**
  * Server-only Supabase client using the service role key.
- * Never import this from a Client Component — the key bypasses Row Level Security.
+ * Never import this from a Client Component: the key bypasses Row Level Security.
  */
 export function db() {
   if (!isSupabaseConfigured()) {

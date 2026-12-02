@@ -282,7 +282,7 @@ export async function saveContent(_: ActionState, fd: FormData): Promise<ActionS
       .upsert({ key: "site", value, updated_at: new Date().toISOString() });
     if (error) return fail(error.message);
     updateTag(CONTENT_TAG);
-    return { ok: true, message: "Homepage updated — it's live now." };
+    return { ok: true, message: "Homepage updated. It's live now." };
   });
 }
 

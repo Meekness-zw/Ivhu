@@ -2,11 +2,12 @@
 
 @theme {
   /* ivhu palette: rich earth browns */
-  --color-ink: #3b2116; /* chocolate — main text, dark buttons, footer */
-  --color-ink-soft: #70452d; /* walnut — secondary text, hovers, newsletter */
-  --color-caramel: #b98760; /* caramel — accents: toggles, progress, stars, badges */
-  --color-sand: #dcc0a3; /* latte — soft panels, chips, hovers */
-  --color-cream: #f6ebdd; /* cream — page background */
+  --color-ink: #3b2116; /* chocolate: main text, dark buttons, footer */
+  --color-ink-soft: #70452d; /* walnut: secondary text, hovers */
+  --color-caramel: #b98760; /* caramel: accents: toggles, progress, stars, badges */
+  --color-sand: #dcc0a3; /* latte: soft panels, chips, hovers */
+  --color-cream: #f6ebdd; /* cream: cards, chips, soft panels */
+  --color-paper: #fdfaf6; /* warm white: page background (a lighter shade of cream) */
   /* Muted text (captions, hints). Darker than caramel so small text stays readable (WCAG AA). */
   --color-stone: #7e5c43;
 
@@ -17,7 +18,6 @@
   --animate-fade-in: fade-in 0.6s ease both;
   --animate-drift: drift 22s ease-in-out infinite;
   --animate-drift-slow: drift 30s ease-in-out infinite reverse;
-  --animate-marquee: marquee 45s linear infinite;
   --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
   --animate-breathe: breathe 6s ease-in-out infinite;
 }
@@ -32,12 +32,6 @@
   }
   66% {
     transform: translate(-5%, 6%) scale(0.95);
-  }
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 
@@ -117,7 +111,7 @@ html {
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-paper);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }

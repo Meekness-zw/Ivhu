@@ -11,7 +11,7 @@ export function AddToBag({ slug, inStock }: { slug: string; inStock: boolean }) 
   if (!inStock) {
     return (
       <div className="mt-10 flex h-14 items-center justify-center rounded-full bg-sand text-ink-soft">
-        Sold out — back soon
+        Sold out, back soon
       </div>
     );
   }

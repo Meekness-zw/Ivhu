@@ -9,7 +9,7 @@ const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
  * Optional stagger: style={{ "--reveal-delay": "120ms" }} (see lib/reveal.ts).
  *
  * The fade runs through the Web Animations API instead of toggling attributes or classes,
- * so it never changes markup React owns — content that hydrates later (streamed sections)
+ * so it never changes markup React owns: content that hydrates later (streamed sections)
  * can't hit a hydration mismatch.
  */
 export function ScrollReveal() {

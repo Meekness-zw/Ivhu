@@ -41,7 +41,7 @@ export function ShopCatalog({ products, categories }: { products: Product[]; cat
 
   return (
     <>
-      <div className="sticky top-[84px] z-30 mt-3 flex flex-col gap-3 rounded-[28px] bg-cream/85 py-2 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between">
+      <div className="sticky top-[84px] z-30 mt-3 flex flex-col gap-3 rounded-[28px] bg-paper/85 py-2 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between">
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           <Link href="/shop" scroll={false} className={pill(!category)}>
             All <sup className="text-[9px] opacity-60">{products.length}</sup>
@@ -81,7 +81,7 @@ export function ShopCatalog({ products, categories }: { products: Product[]; cat
 
       {category && (
         <p className="mt-6 px-2 text-ink-soft">
-          <span className="text-ink">{category.name}</span> — {category.blurb.toLowerCase()}
+          <span className="text-ink">{category.name}</span>: {category.blurb.toLowerCase()}
         </p>
       )}
 

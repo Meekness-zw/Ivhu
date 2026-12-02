@@ -224,7 +224,7 @@ export function ProductForm({ product, categories, nextPosition }: Props) {
         </Panel>
 
         <Panel title="Preview">
-          {/* Preview only — the add-to-bag button here does nothing. */}
+          {/* Preview only: the add-to-bag button here does nothing. */}
           <CartProvider products={[]} freeShippingThreshold={0}>
             <div className="pointer-events-none">
               <ProductCard product={preview} />

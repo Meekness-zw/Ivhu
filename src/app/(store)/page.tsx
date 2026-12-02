@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Hero } from "@/components/hero";
 import { BestSellers } from "@/components/best-sellers";
 import { Newsletter } from "@/components/newsletter";
-import { Marquee } from "@/components/marquee";
+import { BrandValues } from "@/components/brand-values";
 import { reveal } from "@/lib/reveal";
 import { ProductVisual } from "@/components/product-visual";
 import { ArrowUpRight, Drop, Leaf, Sparkle } from "@/components/icons";
@@ -30,7 +30,7 @@ const reviews = [
     product: "Sun Veil SPF 30",
   },
   {
-    quote: "The cloud cream is pure comfort. I wake up with soft, bouncy skin — even in winter.",
+    quote: "The cloud cream is pure comfort. I wake up with soft, bouncy skin, even in winter.",
     name: "Rudo C.",
     product: "Shea Cloud Cream",
   },
@@ -77,10 +77,10 @@ export default async function Home() {
         />
       )}
       <BestSellers products={products} />
-      <Marquee />
+      <BrandValues />
 
       {/* Featured categories */}
-      <section className="px-3 sm:px-5">
+      <section className="px-3 pt-24 sm:px-5 sm:pt-32">
         <div className="mx-auto max-w-[1400px]">
           <div data-reveal className="flex flex-col gap-6 px-2 md:flex-row md:items-end md:justify-between">
             <h2 className="max-w-md text-4xl leading-[1.05] tracking-[-0.03em] sm:text-5xl">
@@ -89,7 +89,7 @@ export default async function Home() {
             </h2>
             <div className="max-w-sm md:text-right">
               <p className="text-ink-soft">
-                From first cleanse to last layer — <span className="text-stone">thoughtful formulas for every step</span>{" "}
+                From first cleanse to last layer, <span className="text-stone">thoughtful formulas for every step</span>{" "}
                 of your routine, made to work beautifully together.
               </p>
               <Link
@@ -140,8 +140,8 @@ export default async function Home() {
       {/* Story */}
       <section id="story" className="scroll-mt-24 px-3 pt-24 sm:px-5 sm:pt-32">
         <div className="mx-auto grid max-w-[1400px] gap-3 lg:grid-cols-[1.1fr_1fr]">
-          <div data-reveal className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-sand p-8 sm:p-12">
-            <div aria-hidden className="animate-drift pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/35 blur-3xl" />
+          <div data-reveal className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-cream p-8 sm:p-12">
+            <div aria-hidden className="animate-drift pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/60 blur-3xl" />
             <p className="relative text-sm text-ink-soft">/ Our story</p>
             <div className="relative mt-16">
               <h2 className="text-4xl leading-[1.05] tracking-[-0.03em] sm:text-6xl">
@@ -229,17 +229,17 @@ export default async function Home() {
 
       {/* Newsletter */}
       <section className="px-3 pt-24 pb-3 sm:px-5 sm:pt-32">
-        <div data-reveal className="relative mx-auto flex max-w-[1400px] flex-col items-center overflow-hidden rounded-[36px] bg-ink-soft px-6 py-16 text-center text-cream sm:py-20">
+        <div data-reveal className="relative mx-auto flex max-w-[1400px] flex-col items-center overflow-hidden rounded-[36px] bg-cream px-6 py-16 text-center sm:py-20">
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="animate-drift absolute -bottom-24 -left-10 size-96 rounded-full bg-caramel/40 blur-3xl" />
-            <div className="animate-drift-slow absolute -top-16 right-10 size-72 rounded-full bg-sand/20 blur-3xl" />
+            <div className="animate-drift absolute -bottom-24 -left-10 size-96 rounded-full bg-white/70 blur-3xl" />
+            <div className="animate-drift-slow absolute -top-16 right-10 size-72 rounded-full bg-sand/60 blur-3xl" />
           </div>
-          <p className="relative text-sm text-sand">/ Join the circle</p>
+          <p className="relative text-sm text-ink-soft">/ Join the circle</p>
           <h2 className="relative mt-4 max-w-2xl text-4xl leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-            Get <span className="font-serif italic text-sand">10% off</span> your first order
+            Get <span className="font-serif italic text-ink-soft">10% off</span> your first order
           </h2>
-          <p className="relative mt-4 max-w-md text-cream/80">
-            Skincare tips, new launches and early access — delivered gently, never too often.
+          <p className="relative mt-4 max-w-md text-ink-soft">
+            Skincare tips, new launches and early access, delivered gently and never too often.
           </p>
           <div className="relative mt-8 flex w-full justify-center">
             <Newsletter />

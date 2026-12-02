@@ -9,7 +9,7 @@ export function BulkReprice({ categories }: { categories: Category[] }) {
   const [state, action] = useActionState(bulkReprice, null);
 
   return (
-    <Panel title="Bulk price change" description="Raise or lower many prices at once — e.g. 10 for +10%, -15 for a 15% sale.">
+    <Panel title="Bulk price change" description="Raise or lower many prices at once. For example, 10 for +10% or -15 for a 15% sale.">
       <form
         action={action}
         onSubmit={(e) => {

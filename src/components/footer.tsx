@@ -11,7 +11,7 @@ export function Footer({ categories }: { categories: Category[] }) {
             <LogoMark className="size-12 bg-cream text-ink" />
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-cream/60">
               <span className="text-cream">ivhu</span> means <em className="font-serif text-base">earth</em>. We make honest,
-              botanical skincare rooted in African plants — gentle on skin, kind to the ground it grows from.
+              botanical skincare rooted in African plants. Gentle on skin, kind to the ground it grows from.
             </p>
           </div>
 

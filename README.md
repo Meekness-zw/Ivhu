@@ -1,4 +1,4 @@
-# ivhu — skincare from the earth
+# ivhu: skincare from the earth
 
 Online store with a built-in admin panel. Next.js 16 (App Router), Tailwind CSS v4, Supabase.
 

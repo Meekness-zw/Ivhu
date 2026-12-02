@@ -140,9 +140,9 @@ export function Hero({ eyebrow, headline: headlineText, subtext, slides, counts 
           </div>
 
           {/* Category counts */}
-          <div className="absolute top-8 right-8 text-right text-xl leading-tight tracking-tight text-white/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.06)]">
+          <div className="absolute top-8 right-8 text-right text-xl leading-tight tracking-tight text-ink/70">
             {counts.map((c) => (
-              <Link key={c.href} href={c.href} className="block hover:text-white">
+              <Link key={c.href} href={c.href} className="block transition hover:text-ink">
                 {c.label}
                 <sup className="ml-0.5 text-[10px]">{c.count}</sup>
               </Link>

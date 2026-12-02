@@ -72,7 +72,7 @@ async function Dashboard() {
       />
 
       {products.length === 0 && (
-        <Panel title="Your catalog is empty" description="Start from the ivhu starter products and edit from there — or add your own.">
+        <Panel title="Your catalog is empty" description="Start from the ivhu starter products and edit from there, or add your own.">
           <ImportStarter />
         </Panel>
       )}
@@ -95,7 +95,7 @@ async function Dashboard() {
             {noPhoto.slice(0, 6).map((p) => (
               <AttentionItem key={`photo-${p.id}`} href={`/admin/products/${p.id}`} label={p.name} tag="No photo yet" />
             ))}
-            {!soldOut.length && !noPhoto.length && <li className="text-stone">All good — nothing to fix.</li>}
+            {!soldOut.length && !noPhoto.length && <li className="text-stone">All good, nothing to fix.</li>}
           </ul>
         </Panel>
 

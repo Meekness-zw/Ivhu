@@ -11,7 +11,7 @@ import type { Product } from "@/lib/types";
 type Props = {
   product: Product;
   className?: string;
-  /** Position in a list — enables a staggered fade-in as the card scrolls into view. */
+  /** Position in a list: enables a staggered fade-in as the card scrolls into view. */
   index?: number;
   columns?: number;
 };

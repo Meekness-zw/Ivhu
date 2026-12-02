@@ -17,7 +17,7 @@ export function Newsletter() {
     >
       {done ? (
         <p className="flex h-11 flex-1 items-center px-4 text-sm text-ink-soft">
-          Welcome to ivhu — check your inbox ✦
+          Welcome to ivhu! Check your inbox ✦
         </p>
       ) : (
         <>

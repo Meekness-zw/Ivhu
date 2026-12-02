@@ -94,7 +94,7 @@ export function HomepageEditor({ content, products }: { content: SiteContent; pr
                   </div>
                   <Field label="Product">
                     <select value={slide.productSlug} onChange={(e) => setSlide(i, { productSlug: e.target.value })} className={inputClass}>
-                      {!product && <option value={slide.productSlug}>Missing product — pick another</option>}
+                      {!product && <option value={slide.productSlug}>Missing product, pick another</option>}
                       {products.map((p) => (
                         <option key={p.id} value={p.slug}>
                           {p.name}

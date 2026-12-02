@@ -43,7 +43,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
       {header}
       {saved && (
         <p role="status" className="animate-fade-in rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">
-          “{saved}” saved — it&apos;s live on the store.
+          “{saved}” saved. It&apos;s live on the store.
         </p>
       )}
       <ProductsTable products={products} categories={categories} />
