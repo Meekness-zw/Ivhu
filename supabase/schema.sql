@@ -1,7 +1,17 @@
 -- ivhu store schema
 -- Run this once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
 
--- Categories -------------------------------------------------------------
+-- Brands (the main shop filter) -------------------------------------------
+create table if not exists public.brands (
+  slug        text primary key,
+  name        text not null,
+  blurb       text not null default '',
+  image_url   text,
+  position    integer not null default 0,
+  created_at  timestamptz not null default now()
+);
+
+-- Product types (cleansers, serums...). The table is called categories. ---
 create table if not exists public.categories (
   slug        text primary key,
   name        text not null,
@@ -17,6 +27,7 @@ create table if not exists public.products (
   slug             text not null unique,
   name             text not null,
   subtitle         text not null default '',
+  brand            text references public.brands (slug) on update cascade on delete restrict,
   category         text references public.categories (slug) on update cascade on delete restrict,
   size             text not null default '',
   price            numeric(10, 2) not null check (price >= 0),
@@ -36,6 +47,7 @@ create table if not exists public.products (
 );
 
 create index if not exists products_category_idx on public.products (category);
+create index if not exists products_brand_idx on public.products (brand);
 
 -- Homepage & store settings (key/value) ---------------------------------
 create table if not exists public.site_content (
@@ -48,6 +60,7 @@ create table if not exists public.site_content (
 -- Row Level Security on, with NO public policies: the browser can't read or
 -- write these tables directly. All access goes through the Next.js server
 -- using the service role key, after the admin password check.
+alter table public.brands       enable row level security;
 alter table public.categories   enable row level security;
 alter table public.products     enable row level security;
 alter table public.site_content enable row level security;

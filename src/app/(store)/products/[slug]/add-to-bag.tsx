@@ -40,7 +40,7 @@ export function AddToBag({ slug, inStock }: { slug: string; inStock: boolean }) 
           add(slug, qty);
           setQty(1);
         }}
-        className="group flex h-14 flex-1 items-center justify-between rounded-full bg-ink pr-2 pl-7 text-white transition hover:bg-ink-soft"
+        className="group flex h-14 flex-1 items-center justify-between rounded-full bg-ink pr-2 pl-7 text-white transition duration-300 hover:bg-moss"
       >
         Add to bag
         <span className="grid size-10 place-items-center rounded-full bg-white text-ink transition group-hover:translate-x-0.5">

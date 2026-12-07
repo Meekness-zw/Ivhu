@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/admin", label: "Dashboard", exact: true },
   { href: "/admin/products", label: "Products" },
-  { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/brands", label: "Brands" },
+  { href: "/admin/categories", label: "Product types" },
   { href: "/admin/homepage", label: "Homepage & settings" },
 ];
 
@@ -30,7 +31,7 @@ function NavList({ isActive }: { isActive: (href: string, exact?: boolean) => bo
             key={l.href}
             href={l.href}
             className={`shrink-0 rounded-full px-4 py-2.5 text-sm transition ${
-              active ? "bg-ink text-white" : "text-ink-soft hover:bg-cream hover:text-ink"
+              active ? "bg-moss text-white" : "text-ink-soft hover:bg-mist hover:text-ink"
             }`}
           >
             {l.label}

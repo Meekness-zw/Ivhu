@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { fetchAllProducts, fetchCategories, fetchContent } from "@/lib/data";
+import { fetchAllProducts, fetchBrands, fetchCategories, fetchContent } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { formatPrice } from "@/lib/format";
 import { PageHeader, Panel } from "@/components/admin/ui";
-import { SetupNotice } from "@/components/admin/setup-notice";
+import { BrandsMigrationNotice, SetupNotice } from "@/components/admin/setup-notice";
 import { AdminSkeleton } from "@/components/admin/skeleton";
 import { ImportStarter } from "./import-starter";
 
@@ -29,9 +29,9 @@ async function Dashboard() {
     );
   }
 
-  let products, categories, content;
+  let products, categories, brands, content;
   try {
-    [products, categories, content] = await Promise.all([fetchAllProducts(), fetchCategories(), fetchContent()]);
+    [products, categories, brands, content] = await Promise.all([fetchAllProducts(), fetchCategories(), fetchBrands(), fetchContent()]);
   } catch (e) {
     return (
       <>
@@ -50,6 +50,7 @@ async function Dashboard() {
   const live = products.filter((p) => p.published);
   const soldOut = products.filter((p) => !p.inStock);
   const noPhoto = products.filter((p) => !p.image);
+  const noBrand = brands ? products.filter((p) => !p.brand) : [];
   const avg = live.length ? live.reduce((n, p) => n + p.price, 0) / live.length : 0;
 
   const stats = [
@@ -70,6 +71,8 @@ async function Dashboard() {
           </Link>
         }
       />
+
+      {!brands && <BrandsMigrationNotice />}
 
       {products.length === 0 && (
         <Panel title="Your catalog is empty" description="Start from the ivhu starter products and edit from there, or add your own.">
@@ -92,10 +95,13 @@ async function Dashboard() {
             {soldOut.map((p) => (
               <AttentionItem key={p.id} href={`/admin/products/${p.id}`} label={p.name} tag="Sold out" />
             ))}
+            {noBrand.slice(0, 6).map((p) => (
+              <AttentionItem key={`brand-${p.id}`} href={`/admin/products/${p.id}`} label={p.name} tag="No brand" />
+            ))}
             {noPhoto.slice(0, 6).map((p) => (
               <AttentionItem key={`photo-${p.id}`} href={`/admin/products/${p.id}`} label={p.name} tag="No photo yet" />
             ))}
-            {!soldOut.length && !noPhoto.length && <li className="text-stone">All good, nothing to fix.</li>}
+            {!soldOut.length && !noPhoto.length && !noBrand.length && <li className="text-stone">All good, nothing to fix.</li>}
           </ul>
         </Panel>
 
@@ -103,7 +109,8 @@ async function Dashboard() {
           <div className="grid gap-2 sm:grid-cols-2">
             <QuickLink href="/admin/products" title="Reprice products" text="Edit prices inline or in bulk" />
             <QuickLink href="/admin/homepage" title="Homepage images" text={`${content.hero.slides.length} hero slides`} />
-            <QuickLink href="/admin/categories" title="Categories" text={`${categories.length} categories`} />
+            <QuickLink href="/admin/brands" title="Brands" text={brands ? `${brands.length} brands` : "Needs a quick database update"} />
+            <QuickLink href="/admin/categories" title="Product types" text={`${categories.length} types`} />
             <QuickLink href="/admin/homepage#settings" title="Free delivery" text={`Over ${formatPrice(content.freeShippingThreshold)}`} />
           </div>
         </Panel>

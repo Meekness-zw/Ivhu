@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 import { bulkReprice } from "@/app/admin/actions";
-import type { Category } from "@/lib/types";
+import type { Brand, Category } from "@/lib/types";
 import { Field, inputClass, Notice, Panel, SubmitButton } from "./ui";
 
-export function BulkReprice({ categories }: { categories: Category[] }) {
+export function BulkReprice({ categories, brands }: { categories: Category[]; brands: Brand[] }) {
   const [state, action] = useActionState(bulkReprice, null);
 
   return (
@@ -14,17 +14,30 @@ export function BulkReprice({ categories }: { categories: Category[] }) {
         action={action}
         onSubmit={(e) => {
           const fd = new FormData(e.currentTarget);
-          const which = fd.get("category") ? `every product in this category` : "every product";
+          const scope = [fd.get("brand") && "brand", fd.get("category") && "product type"].filter(Boolean).join(" and ");
+          const which = scope ? `every product in this ${scope}` : "every product";
           if (!confirm(`Change the price of ${which} by ${fd.get("percent")}%?`)) e.preventDefault();
         }}
-        className="grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+        className="grid gap-4 sm:grid-cols-2 sm:items-end lg:grid-cols-[1fr_1fr_1fr_1fr_auto]"
       >
         <Field label="Change by (%)">
           <input name="percent" type="number" step="0.1" required placeholder="10" className={inputClass} />
         </Field>
-        <Field label="Apply to">
+        {brands.length > 0 && (
+          <Field label="Brand">
+            <select name="brand" className={inputClass} defaultValue="">
+              <option value="">All brands</option>
+              {brands.map((b) => (
+                <option key={b.slug} value={b.slug}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <Field label="Product type">
           <select name="category" className={inputClass} defaultValue="">
-            <option value="">All products</option>
+            <option value="">All types</option>
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.name}

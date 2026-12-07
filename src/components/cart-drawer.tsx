@@ -56,7 +56,7 @@ export function CartDrawer() {
           </button>
         </header>
 
-        <div className="mx-6 rounded-2xl bg-cream p-4">
+        <div className="mx-6 rounded-2xl bg-mist p-4">
           <p className="text-sm text-ink-soft">
             {remaining > 0 ? (
               <>
@@ -68,7 +68,7 @@ export function CartDrawer() {
           </p>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-sand">
             <div
-              className="h-full rounded-full bg-caramel transition-all duration-500"
+              className="h-full rounded-full bg-sage transition-all duration-500"
               style={{ width: `${progress * 100}%` }}
             />
           </div>
@@ -154,7 +154,7 @@ export function CartDrawer() {
               <span className="text-2xl tracking-tight">{formatPrice(subtotal)}</span>
             </div>
             <p className="mt-1 text-xs text-stone">Taxes and delivery calculated at checkout.</p>
-            <button className="mt-5 flex w-full items-center justify-between rounded-full bg-ink py-2 pr-2 pl-6 text-white transition hover:bg-ink-soft">
+            <button className="mt-5 flex w-full items-center justify-between rounded-full bg-ink py-2 pr-2 pl-6 text-white transition hover:bg-moss">
               Checkout
               <span className="grid size-10 place-items-center rounded-full bg-white text-ink">
                 <ArrowRight />

@@ -16,11 +16,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="flex flex-col gap-4 rounded-[28px] bg-white p-3 ring-1 ring-black/[0.04] lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:w-60 lg:shrink-0 lg:p-4">
         <div className="flex items-center justify-between gap-3 px-1 lg:flex-col lg:items-start">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <LogoMark />
-            <span className="leading-none">
-              <span className="block font-serif text-2xl">ivhu</span>
-              <span className="text-[10px] tracking-[0.2em] text-stone uppercase">Admin</span>
-            </span>
+            <LogoMark className="size-12" />
+            <span className="text-[11px] tracking-[0.2em] text-moss uppercase">Admin</span>
           </Link>
         </div>
         <Suspense fallback={<AdminNavFallback />}>

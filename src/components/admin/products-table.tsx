@@ -6,15 +6,16 @@ import { useRouter } from "next/navigation";
 import { deleteProduct, updateProductQuick } from "@/app/admin/actions";
 import { ProductVisual } from "@/components/product-visual";
 import { formatPrice } from "@/lib/format";
-import type { Category, Product } from "@/lib/types";
+import type { Brand, Category, Product } from "@/lib/types";
 import { inputClass, Toggle } from "./ui";
 
-type Patch = Partial<Pick<Product, "price" | "published" | "inStock" | "bestSeller" | "isNew">>;
+type Patch = Partial<Pick<Product, "price" | "published" | "inStock" | "bestSeller" | "isNew" | "brand">>;
 
-export function ProductsTable({ products, categories }: { products: Product[]; categories: Category[] }) {
+export function ProductsTable({ products, categories, brands }: { products: Product[]; categories: Category[]; brands: Brand[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [brand, setBrand] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [, startTransition] = useTransition();
 
@@ -27,6 +28,7 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
   const visible = optimistic.filter(
     (p) =>
       (!category || p.category === category) &&
+      (!brand || p.brand === brand) &&
       (!query || `${p.name} ${p.subtitle}`.toLowerCase().includes(query.toLowerCase())),
   );
 
@@ -59,8 +61,18 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
           aria-label="Search products"
           className={`${inputClass} sm:max-w-xs`}
         />
-        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category" className={`${inputClass} sm:max-w-[220px]`}>
-          <option value="">All categories</option>
+        {brands.length > 0 && (
+          <select value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="Filter by brand" className={`${inputClass} sm:max-w-[200px]`}>
+            <option value="">All brands</option>
+            {brands.map((b) => (
+              <option key={b.slug} value={b.slug}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by product type" className={`${inputClass} sm:max-w-[200px]`}>
+          <option value="">All product types</option>
           {categories.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.name}
@@ -82,10 +94,11 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
         <p className="py-16 text-center text-stone">No products found.</p>
       ) : (
         <div className="-mx-3 mt-4 overflow-x-auto sm:mx-0">
-          <table className="w-full min-w-[860px] text-left text-sm">
+          <table className="w-full min-w-[980px] text-left text-sm">
             <thead className="text-xs text-stone">
               <tr className="border-b border-black/5">
                 <th className="py-3 pl-3 font-normal">Product</th>
+                {brands.length > 0 && <th className="py-3 font-normal">Brand</th>}
                 <th className="py-3 font-normal">Price</th>
                 <th className="py-3 font-normal">Live</th>
                 <th className="py-3 font-normal">In stock</th>
@@ -103,11 +116,30 @@ export function ProductsTable({ products, categories }: { products: Product[]; c
                       <span>
                         <span className="block">{p.name}</span>
                         <span className="text-xs text-stone">
-                          {categoryName.get(p.category) ?? "No category"} · {p.size}
+                          {[categoryName.get(p.category) ?? "No type", p.size].filter(Boolean).join(" · ")}
                         </span>
                       </span>
                     </Link>
                   </td>
+                  {brands.length > 0 && (
+                    <td className="py-3 pr-3">
+                      <select
+                        value={p.brand}
+                        onChange={(e) => update(p, { brand: e.target.value })}
+                        aria-label={`Brand of ${p.name}`}
+                        className={`w-36 rounded-xl px-2.5 py-2 ring-1 outline-none focus:ring-2 focus:ring-sage/50 ${
+                          p.brand ? "bg-mist/70 text-moss ring-black/5" : "bg-[#f6dcd3]/60 text-[#8a3b22] ring-[#8a3b22]/20"
+                        }`}
+                      >
+                        <option value="">No brand</option>
+                        {brands.map((b) => (
+                          <option key={b.slug} value={b.slug}>
+                            {b.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  )}
                   <td className="py-3">
                     <PriceInput product={p} onSave={(price) => update(p, { price })} />
                   </td>
@@ -166,7 +198,7 @@ function PriceInput({ product, onSave }: { product: Product; onSave: (price: num
         onBlur={commit}
         onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
         aria-label={`Price of ${product.name}`}
-        className="w-20 rounded-xl bg-cream/70 px-2.5 py-2 tabular-nums ring-1 ring-black/5 outline-none focus:bg-white focus:ring-2 focus:ring-caramel/40"
+        className="w-20 rounded-xl bg-cream/70 px-2.5 py-2 tabular-nums ring-1 ring-black/5 outline-none focus:bg-white focus:ring-2 focus:ring-sage/50"
       />
       {product.compareAt ? <span className="text-xs text-stone line-through">{formatPrice(product.compareAt)}</span> : null}
     </div>

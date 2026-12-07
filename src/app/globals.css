@@ -11,6 +11,11 @@
   /* Muted text (captions, hints). Darker than caramel so small text stays readable (WCAG AA). */
   --color-stone: #7e5c43;
 
+  /* Greens from the ivhu logo, used sparingly as an elegant accent */
+  --color-sage: #87a280; /* the logo badge */
+  --color-moss: #556850; /* the "by Ruth" lettering: green buttons and text (white text on it passes AA) */
+  --color-mist: #eaf2e8; /* the logo's pale ring: soft green panels */
+
   --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 

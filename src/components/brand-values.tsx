@@ -19,7 +19,7 @@ export function BrandValues() {
             {...reveal(i, 90)}
             className="group flex flex-col gap-4 rounded-[28px] bg-white p-6 ring-1 ring-black/[0.04] sm:flex-row sm:items-start sm:p-7"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-cream text-ink-soft transition duration-500 group-hover:bg-caramel group-hover:text-white">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-mist text-moss transition duration-500 group-hover:bg-moss group-hover:text-white">
               <Icon width={20} height={20} />
             </span>
             <div>

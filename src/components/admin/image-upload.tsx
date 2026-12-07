@@ -29,7 +29,7 @@ type Props = {
   name?: string;
   value: string | null | undefined;
   onChange: (url: string | null) => void;
-  folder: "products" | "categories" | "homepage";
+  folder: "products" | "categories" | "brands" | "homepage";
   label?: string;
   aspect?: string;
   emptyHint?: string;
@@ -76,7 +76,7 @@ export function ImageUpload({ name, value, onChange, folder, label = "Photo", as
           handle(e.dataTransfer.files[0]);
         }}
         className={`group relative overflow-hidden rounded-2xl ring-1 transition ${aspect} ${
-          dragging ? "bg-sand ring-2 ring-caramel" : "bg-cream/70 ring-black/5"
+          dragging ? "bg-mist ring-2 ring-sage" : "bg-cream/70 ring-black/5"
         }`}
       >
         {value ? (

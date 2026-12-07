@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { fetchAllProducts, fetchCategories } from "@/lib/data";
+import { fetchAllProducts, fetchBrands, fetchCategories } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { PageHeader } from "@/components/admin/ui";
-import { SetupNotice } from "@/components/admin/setup-notice";
+import { BrandsMigrationNotice, SetupNotice } from "@/components/admin/setup-notice";
 import { AdminSkeleton } from "@/components/admin/skeleton";
 import { ProductsTable } from "@/components/admin/products-table";
 import { BulkReprice } from "@/components/admin/bulk-reprice";
@@ -35,19 +35,20 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
   );
   if (!isSupabaseConfigured()) return (<>{header}<SetupNotice /></>);
 
-  const [products, categories, params] = await Promise.all([fetchAllProducts(), fetchCategories(), searchParams]);
+  const [products, categories, brands, params] = await Promise.all([fetchAllProducts(), fetchCategories(), fetchBrands(), searchParams]);
   const saved = typeof params.saved === "string" ? params.saved : null;
 
   return (
     <>
       {header}
       {saved && (
-        <p role="status" className="animate-fade-in rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft">
+        <p role="status" className="animate-fade-in rounded-2xl bg-mist px-4 py-3 text-sm text-moss">
           “{saved}” saved. It&apos;s live on the store.
         </p>
       )}
-      <ProductsTable products={products} categories={categories} />
-      <BulkReprice categories={categories} />
+      {!brands && <BrandsMigrationNotice />}
+      <ProductsTable products={products} categories={categories} brands={brands ?? []} />
+      <BulkReprice categories={categories} brands={brands ?? []} />
     </>
   );
 }

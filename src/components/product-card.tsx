@@ -35,7 +35,11 @@ export function ProductCard({ product, className = "", index, columns = 4 }: Pro
         </Link>
 
         {(!product.inStock || product.isNew || product.compareAt) && (
-          <span className="absolute top-4 left-4 rounded-full bg-white/80 px-3 py-1 text-[11px] tracking-wide backdrop-blur">
+          <span
+            className={`absolute top-4 left-4 rounded-full px-3 py-1 text-[11px] tracking-wide backdrop-blur ${
+              product.inStock && !product.compareAt ? "bg-mist/90 text-moss" : "bg-white/80"
+            }`}
+          >
             {!product.inStock ? "Sold out" : product.compareAt ? "Sale" : "New"}
           </span>
         )}
@@ -43,7 +47,7 @@ export function ProductCard({ product, className = "", index, columns = 4 }: Pro
         <button
           onClick={() => add(product.slug)}
           disabled={!product.inStock}
-          className="absolute top-3 right-3 disabled:pointer-events-none disabled:opacity-40 grid size-11 place-items-center rounded-full bg-white text-ink shadow-sm transition duration-300 hover:scale-110 hover:rotate-[-8deg] hover:bg-ink hover:text-white active:scale-95"
+          className="absolute top-3 right-3 disabled:pointer-events-none disabled:opacity-40 grid size-11 place-items-center rounded-full bg-white text-ink shadow-sm transition duration-300 hover:scale-110 hover:rotate-[-8deg] hover:bg-moss hover:text-white active:scale-95"
           aria-label={`Add ${product.name} to bag`}
         >
           <Bag width={18} height={18} />
@@ -70,8 +74,11 @@ export function ProductCard({ product, className = "", index, columns = 4 }: Pro
         </div>
       </div>
 
-      <Link href={href} className="mt-2 flex items-start justify-between gap-3 rounded-[22px] bg-cream/70 px-5 py-4 transition-colors duration-500 group-hover:bg-sand/50">
+      <Link href={href} className="mt-2 flex items-start justify-between gap-3 rounded-[22px] bg-cream/70 px-5 py-4 transition-colors duration-500 group-hover:bg-mist">
         <div className="min-w-0">
+          {product.brandName && (
+            <p className="truncate text-[10px] tracking-[0.18em] text-moss uppercase">{product.brandName}</p>
+          )}
           <h3 className="truncate text-lg leading-snug tracking-tight">{product.name}</h3>
           <p className="truncate text-sm text-stone">{product.subtitle}</p>
         </div>

@@ -6,7 +6,7 @@ import { saveProduct } from "@/app/admin/actions";
 import { ProductCard } from "@/components/product-card";
 import { CartProvider } from "@/components/cart-provider";
 import { slugify } from "@/lib/format";
-import type { Category, Product, ProductShape, ProductVisualStyle } from "@/lib/types";
+import type { Brand, Category, Product, ProductShape, ProductVisualStyle } from "@/lib/types";
 import { ImageUpload } from "./image-upload";
 import { Field, inputClass, Notice, Panel, SubmitButton, Toggle } from "./ui";
 
@@ -26,9 +26,10 @@ const DEFAULT_VISUAL: ProductVisualStyle = {
   deco: "none",
 };
 
-type Props = { product: Product | null; categories: Category[]; nextPosition: number };
+/** brands is null until the brands migration has been run; the field is hidden then. */
+type Props = { product: Product | null; categories: Category[]; brands: Brand[] | null; nextPosition: number };
 
-export function ProductForm({ product, categories, nextPosition }: Props) {
+export function ProductForm({ product, categories, brands, nextPosition }: Props) {
   const [state, action, pending] = useActionState(saveProduct, null);
 
   // Live values used for the preview card.
@@ -49,6 +50,7 @@ export function ProductForm({ product, categories, nextPosition }: Props) {
     slug: slug || "preview",
     name: name || "Product name",
     subtitle: subtitle || "Short description",
+    brand: "",
     category: "",
     size: size.toUpperCase() || "50ML",
     price: Number(price) || 0,
@@ -96,9 +98,21 @@ export function ProductForm({ product, categories, nextPosition }: Props) {
             <Field label="Short description" hint="Shown under the name on product cards.">
               <input name="subtitle" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder="Fast-absorbing face oil" className={inputClass} />
             </Field>
-            <Field label="Category">
+            {brands && (
+              <Field label="Brand" hint="The main filter in the shop.">
+                <select name="brand" defaultValue={product ? product.brand : (brands[0]?.slug ?? "")} className={inputClass}>
+                  <option value="">No brand</option>
+                  {brands.map((b) => (
+                    <option key={b.slug} value={b.slug}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            <Field label="Product type">
               <select name="category" defaultValue={product?.category ?? categories[0]?.slug ?? ""} className={inputClass}>
-                {categories.length === 0 && <option value="">Create a category first</option>}
+                {categories.length === 0 && <option value="">Create a product type first</option>}
                 {categories.map((c) => (
                   <option key={c.slug} value={c.slug}>
                     {c.name}

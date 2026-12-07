@@ -4,10 +4,10 @@ import { cookies } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { updateTag } from "next/cache";
 import { isAdmin } from "@/lib/auth";
-import { CATALOG_TAG, CONTENT_TAG, fetchContent, productToRow } from "@/lib/data";
+import { CATALOG_TAG, CONTENT_TAG, fetchContent, isMissingTable, productToRow } from "@/lib/data";
 import { db, isSupabaseConfigured, MEDIA_BUCKET } from "@/lib/supabase";
 import { createSessionToken, safeEqual, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
-import { defaultContent, seedCategories, seedProducts, slugify } from "@/lib/products";
+import { defaultContent, seedBrands, seedCategories, seedProducts, slugify } from "@/lib/products";
 import type { Product, ProductShape, SiteContent } from "@/lib/types";
 
 export type ActionState = { ok: boolean; message?: string } | null;
@@ -95,6 +95,7 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
       slug,
       name,
       subtitle: str(fd, "subtitle", 160),
+      brand: str(fd, "brand"),
       category: str(fd, "category"),
       size: str(fd, "size", 30).toUpperCase(),
       price,
@@ -122,7 +123,9 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
       position: Number(str(fd, "position")) || 0,
     };
 
-    const row = { ...productToRow(product), updated_at: new Date().toISOString() };
+    // The form only sends a brand once the brands table exists (migration 002).
+    const { brand, ...rest } = productToRow(product);
+    const row = { ...rest, ...(fd.has("brand") ? { brand } : {}), updated_at: new Date().toISOString() };
 
     if (id) {
       const { data: before } = await db().from("products").select("slug").eq("id", id).maybeSingle();
@@ -149,7 +152,7 @@ export async function deleteProduct(id: string): Promise<ActionState> {
   });
 }
 
-type QuickPatch = Partial<Pick<Product, "price" | "published" | "inStock" | "bestSeller" | "isNew">>;
+type QuickPatch = Partial<Pick<Product, "price" | "published" | "inStock" | "bestSeller" | "isNew" | "brand">>;
 
 /** Inline edits from the products table (reprice, toggles). */
 export async function updateProductQuick(id: string, patch: QuickPatch): Promise<ActionState> {
@@ -164,9 +167,10 @@ export async function updateProductQuick(id: string, patch: QuickPatch): Promise
     if (patch.inStock !== undefined) row.in_stock = !!patch.inStock;
     if (patch.bestSeller !== undefined) row.best_seller = !!patch.bestSeller;
     if (patch.isNew !== undefined) row.is_new = !!patch.isNew;
+    if (patch.brand !== undefined) row.brand = slugify(String(patch.brand)) || null;
 
     const { error } = await db().from("products").update(row).eq("id", id);
-    if (error) return fail(error.message);
+    if (error) return fail(friendlyDbError(error.message));
     updateTag(CATALOG_TAG);
     return { ok: true, message: "Saved" };
   });
@@ -180,10 +184,12 @@ export async function bulkReprice(_: ActionState, fd: FormData): Promise<ActionS
       return fail("Enter a percentage between -90 and 500 (not 0).");
     }
     const category = str(fd, "category");
+    const brand = str(fd, "brand");
     const ending = str(fd, "ending"); // "", "00" or "99"
 
     let query = db().from("products").select("id, price");
     if (category) query = query.eq("category", category);
+    if (brand) query = query.eq("brand", brand);
     const { data, error } = await query;
     if (error) return fail(error.message);
     if (!data?.length) return fail("No products matched.");
@@ -205,43 +211,64 @@ export async function bulkReprice(_: ActionState, fd: FormData): Promise<ActionS
   });
 }
 
-/* ------------------------------- categories ------------------------------- */
+/* ------------------------- brands & product types ------------------------- */
+// Both live in tables with the same columns: brands, and categories (shown as "product types").
+
+type Taxonomy = "brands" | "categories";
+const TAXONOMY = {
+  brands: { label: "Brand", column: "brand" },
+  categories: { label: "Product type", column: "category" },
+} as const;
+
+async function saveTaxon(table: Taxonomy, fd: FormData): Promise<ActionState> {
+  const { label } = TAXONOMY[table];
+  const original = str(fd, "originalSlug");
+  const name = str(fd, "name", 80);
+  if (!name) return fail(`Give the ${label.toLowerCase()} a name.`);
+  const row = {
+    name,
+    blurb: str(fd, "blurb", 160),
+    image_url: str(fd, "image") || null,
+    position: Number(str(fd, "position")) || 0,
+  };
+
+  if (original) {
+    const { error } = await db().from(table).update(row).eq("slug", original);
+    if (error) return fail(friendlyDbError(error.message));
+  } else {
+    const slug = slugify(name);
+    if (!slug) return fail("The name needs at least one letter or number.");
+    const { error } = await db().from(table).insert({ ...row, slug });
+    if (error) return fail(friendlyDbError(error.message));
+  }
+  updateTag(CATALOG_TAG);
+  return { ok: true, message: original ? `${label} saved.` : `${label} added.` };
+}
+
+async function deleteTaxon(table: Taxonomy, slug: string): Promise<ActionState> {
+  const { label, column } = TAXONOMY[table];
+  const { count } = await db().from("products").select("id", { count: "exact", head: true }).eq(column, slug);
+  if (count) return fail(`Move or delete the ${count} product(s) in this ${label.toLowerCase()} first.`);
+  const { error } = await db().from(table).delete().eq("slug", slug);
+  if (error) return fail(friendlyDbError(error.message));
+  updateTag(CATALOG_TAG);
+  return { ok: true, message: `${label} deleted.` };
+}
 
 export async function saveCategory(_: ActionState, fd: FormData): Promise<ActionState> {
-  return run(async () => {
-    const original = str(fd, "originalSlug");
-    const name = str(fd, "name", 80);
-    if (!name) return fail("Give the category a name.");
-    const row = {
-      name,
-      blurb: str(fd, "blurb", 160),
-      image_url: str(fd, "image") || null,
-      position: Number(str(fd, "position")) || 0,
-    };
-
-    if (original) {
-      const { error } = await db().from("categories").update(row).eq("slug", original);
-      if (error) return fail(error.message);
-    } else {
-      const slug = slugify(name);
-      if (!slug) return fail("The name needs at least one letter or number.");
-      const { error } = await db().from("categories").insert({ ...row, slug });
-      if (error) return fail(friendlyDbError(error.message));
-    }
-    updateTag(CATALOG_TAG);
-    return { ok: true, message: original ? "Category saved." : "Category added." };
-  });
+  return run(() => saveTaxon("categories", fd));
 }
 
 export async function deleteCategory(slug: string): Promise<ActionState> {
-  return run(async () => {
-    const { count } = await db().from("products").select("id", { count: "exact", head: true }).eq("category", slug);
-    if (count) return fail(`Move or delete the ${count} product(s) in this category first.`);
-    const { error } = await db().from("categories").delete().eq("slug", slug);
-    if (error) return fail(error.message);
-    updateTag(CATALOG_TAG);
-    return { ok: true, message: "Category deleted." };
-  });
+  return run(() => deleteTaxon("categories", slug));
+}
+
+export async function saveBrand(_: ActionState, fd: FormData): Promise<ActionState> {
+  return run(() => saveTaxon("brands", fd));
+}
+
+export async function deleteBrand(slug: string): Promise<ActionState> {
+  return run(() => deleteTaxon("brands", slug));
 }
 
 /* --------------------------------- content -------------------------------- */
@@ -330,6 +357,16 @@ export async function uploadImage(fd: FormData): Promise<{ ok: true; url: string
 
 export async function importStarterCatalog(): Promise<ActionState> {
   return run(async () => {
+    // Brands need migration 002; without it, import the products without a brand.
+    const { error: brandErr } = await db()
+      .from("brands")
+      .upsert(
+        seedBrands.map((b) => ({ slug: b.slug, name: b.name, blurb: b.blurb, position: b.position })),
+        { onConflict: "slug", ignoreDuplicates: true },
+      );
+    const hasBrands = !isMissingTable(brandErr);
+    if (brandErr && hasBrands) return fail(brandErr.message);
+
     const { error: catErr } = await db()
       .from("categories")
       .upsert(
@@ -341,7 +378,10 @@ export async function importStarterCatalog(): Promise<ActionState> {
     const { error: prodErr } = await db()
       .from("products")
       .upsert(
-        seedProducts.map((p) => productToRow(p)),
+        seedProducts.map((p) => {
+          const { brand, ...row } = productToRow(p);
+          return hasBrands ? { ...row, brand } : row;
+        }),
         { onConflict: "slug", ignoreDuplicates: true },
       );
     if (prodErr) return fail(prodErr.message);
@@ -359,6 +399,9 @@ function friendlyDbError(message: string) {
   if (message.includes("duplicate key") && message.includes("slug")) {
     return "Another item already uses that URL name. Change the name or URL name.";
   }
-  if (message.includes("violates foreign key")) return "Pick a category that exists.";
+  if (/brands|'brand' column/.test(message) && /schema cache|does not exist/.test(message)) {
+    return "Brands aren't set up in the database yet. Run supabase/migrations/002_brands.sql in the Supabase SQL Editor.";
+  }
+  if (message.includes("violates foreign key")) return "Pick a brand and product type that exist.";
   return message;
 }

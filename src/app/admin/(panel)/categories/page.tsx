@@ -6,9 +6,9 @@ import { isSupabaseConfigured } from "@/lib/supabase";
 import { PageHeader } from "@/components/admin/ui";
 import { SetupNotice } from "@/components/admin/setup-notice";
 import { AdminSkeleton } from "@/components/admin/skeleton";
-import { CategoriesManager } from "@/components/admin/categories-manager";
+import { TaxonomyManager } from "@/components/admin/taxonomy-manager";
 
-export const metadata: Metadata = { title: "Categories" };
+export const metadata: Metadata = { title: "Product types" };
 
 export default function CategoriesPage() {
   return (
@@ -22,8 +22,8 @@ async function Categories() {
   await requireAdmin();
   const header = (
     <PageHeader
-      title="Categories"
-      description="Group products for the shop filters. The first four with products appear as image cards on the homepage."
+      title="Product types"
+      description="Cleansers, serums and so on. Shoppers use these to narrow down a brand. The first four with products appear as image cards on the homepage."
     />
   );
   if (!isSupabaseConfigured()) return (<>{header}<SetupNotice /></>);
@@ -34,7 +34,7 @@ async function Categories() {
   return (
     <>
       {header}
-      <CategoriesManager categories={categories} counts={counts} />
+      <TaxonomyManager kind="type" items={categories} counts={counts} />
     </>
   );
 }

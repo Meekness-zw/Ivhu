@@ -9,7 +9,7 @@ export default function NotFound() {
           Lost in the <span className="font-serif italic">garden</span>
         </h1>
         <p className="mt-4 text-ink-soft">We couldn&apos;t find that page.</p>
-        <Link href="/shop" className="mt-8 rounded-full bg-ink px-6 py-3 text-sm text-white hover:bg-ink-soft">
+        <Link href="/shop" className="mt-8 rounded-full bg-ink px-6 py-3 text-sm text-white transition hover:bg-moss">
           Back to the shop
         </Link>
       </div>

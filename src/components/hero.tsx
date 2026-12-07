@@ -61,7 +61,10 @@ export function Hero({ eyebrow, headline: headlineText, subtext, slides, counts 
         {/* Copy */}
         <div className="flex flex-col px-6 pt-14 pb-6 sm:px-10 lg:pt-10 lg:pb-8">
           <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <p className="animate-fade-up text-sm text-ink-soft">{eyebrow}</p>
+            <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-mist px-3.5 py-1.5 text-sm text-moss">
+              <span className="size-1.5 rounded-full bg-sage" aria-hidden />
+              {eyebrow}
+            </p>
             <h1 className="mt-5 max-w-xl text-[44px] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[72px]">
               {headline.map((w, i) => (
                 <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
@@ -83,7 +86,7 @@ export function Hero({ eyebrow, headline: headlineText, subtext, slides, counts 
           <div className="mt-10 flex flex-col-reverse items-center gap-6 sm:flex-row sm:items-end sm:justify-between">
             <Link
               href="/shop"
-              className="group inline-flex items-center gap-4 rounded-full bg-ink py-1.5 pr-1.5 pl-7 text-white transition hover:bg-ink-soft"
+              className="group inline-flex items-center gap-4 rounded-full bg-ink py-1.5 pr-1.5 pl-7 text-white transition duration-300 hover:bg-moss"
             >
               Start shopping
               <span className="grid size-10 place-items-center rounded-full bg-white text-ink transition group-hover:translate-x-0.5">
@@ -105,7 +108,7 @@ export function Hero({ eyebrow, headline: headlineText, subtext, slides, counts 
                 </button>
                 <button
                   onClick={() => go(1)}
-                  className="grid size-9 place-items-center rounded-full bg-ink text-white transition hover:bg-ink-soft"
+                  className="grid size-9 place-items-center rounded-full bg-ink text-white transition hover:bg-moss"
                   aria-label="Next product"
                 >
                   <ArrowRight width={16} height={16} />
@@ -187,7 +190,7 @@ export function Hero({ eyebrow, headline: headlineText, subtext, slides, counts 
             <button
               onClick={() => add(slide.product.slug)}
               disabled={!slide.product.inStock}
-              className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm text-white transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm text-white transition hover:bg-moss disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Bag width={16} height={16} /> {slide.product.inStock ? "Add" : "Sold out"}
             </button>
@@ -199,7 +202,7 @@ export function Hero({ eyebrow, headline: headlineText, subtext, slides, counts 
               <button
                 key={i}
                 onClick={() => setIndex(i)}
-                className={`h-1 rounded-full transition-all duration-700 ease-out ${i === index ? "w-8 bg-ink" : "w-3 bg-ink/20 hover:bg-ink/40"}`}
+                className={`h-1 rounded-full transition-all duration-700 ease-out ${i === index ? "w-8 bg-moss" : "w-3 bg-ink/20 hover:bg-ink/40"}`}
                 aria-label={`Show ${s.product.name}`}
               />
             ))}

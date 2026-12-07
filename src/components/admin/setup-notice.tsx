@@ -24,3 +24,21 @@ export function SetupNotice() {
     </Panel>
   );
 }
+
+/** Shown until supabase/migrations/002_brands.sql has been run on an existing database. */
+export function BrandsMigrationNotice() {
+  return (
+    <Panel title="One quick database update" description="Brands need a new table in Supabase. It only takes a minute and keeps all your products.">
+      <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink-soft">
+        <li>
+          In Supabase, open <span className="text-ink">SQL Editor → New query</span>.
+        </li>
+        <li>
+          Paste the contents of{" "}
+          <code className="rounded bg-cream px-1.5 py-0.5 text-xs">supabase/migrations/002_brands.sql</code> and click Run.
+        </li>
+        <li>Refresh this page. Your existing products are placed under the ivhu brand.</li>
+      </ol>
+    </Panel>
+  );
+}

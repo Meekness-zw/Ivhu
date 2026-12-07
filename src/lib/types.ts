@@ -15,6 +15,11 @@ export type Product = {
   slug: string;
   name: string;
   subtitle: string;
+  /** Brand slug (the main shop filter). */
+  brand: string;
+  /** Display name of the brand, filled in for the storefront. */
+  brandName?: string;
+  /** Product type slug, e.g. serums (stored in the categories table). */
   category: string;
   size: string;
   price: number;
@@ -42,6 +47,16 @@ export type Category = {
   position: number;
 };
 
+/** A brand the store sells. Brands are the main way shoppers browse the shop. */
+export type Brand = {
+  slug: string;
+  name: string;
+  blurb: string;
+  /** Brand logo or cover photo. */
+  image?: string | null;
+  position: number;
+};
+
 export type HeroSlide = {
   productSlug: string;
   /** Optional photo that replaces the product illustration in the hero. */
@@ -64,5 +79,7 @@ export type SiteContent = {
 
 export type Catalog = {
   products: Product[];
+  /** Product types (cleansers, serums...). */
   categories: Category[];
+  brands: Brand[];
 };

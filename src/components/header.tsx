@@ -5,15 +5,16 @@ import { useEffect, useState } from "react";
 import { useCart } from "./cart-provider";
 import { Logo } from "./logo";
 import { Bag, Close, Menu, Search } from "./icons";
-import type { Category } from "@/lib/types";
+import type { Brand, Category } from "@/lib/types";
 
 const nav = [
   { href: "/shop", label: "Shop all" },
+  { href: "/shop#brands-heading", label: "Brands" },
   { href: "/#best-sellers", label: "Best sellers" },
   { href: "/#story", label: "Our story" },
 ];
 
-export function Header({ categories }: { categories: Category[] }) {
+export function Header({ categories, brands }: { categories: Category[]; brands: Brand[] }) {
   const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -83,7 +84,7 @@ export function Header({ categories }: { categories: Category[] }) {
               {count > 0 && (
                 <span
                   key={count}
-                  className="animate-pop absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-caramel text-[10px] font-medium text-white ring-2 ring-white"
+                  className="animate-pop absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-moss text-[10px] font-medium text-white ring-2 ring-white"
                 >
                   {count}
                 </span>
@@ -114,21 +115,44 @@ export function Header({ categories }: { categories: Category[] }) {
               </li>
             ))}
           </ul>
-          <div>
-            <p className="text-xs tracking-[0.18em] text-stone uppercase">Shop by category</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {categories.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/shop?category=${c.slug}`}
-                    onClick={() => setMenuOpen(false)}
-                    className="inline-block rounded-full px-4 py-2 text-sm ring-1 ring-black/10 transition hover:bg-ink hover:text-white"
-                  >
-                    {c.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div className="space-y-8">
+            {brands.length > 0 && (
+              <div>
+                <p className="text-xs tracking-[0.18em] text-moss uppercase">Shop by brand</p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {brands.map((b) => (
+                    <li key={b.slug}>
+                      <Link
+                        href={`/shop?brand=${b.slug}`}
+                        onClick={() => setMenuOpen(false)}
+                        className="inline-flex items-center gap-2 rounded-full bg-mist py-2.5 pr-5 pl-2.5 text-base text-moss transition hover:bg-moss hover:text-white"
+                      >
+                        <span className="grid size-7 place-items-center rounded-full bg-white font-serif text-lg text-moss italic">
+                          {b.name.charAt(0).toLowerCase()}
+                        </span>
+                        {b.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div>
+              <p className="text-xs tracking-[0.18em] text-stone uppercase">Shop by type</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {categories.map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      href={`/shop?type=${c.slug}`}
+                      onClick={() => setMenuOpen(false)}
+                      className="inline-block rounded-full px-4 py-2 text-sm ring-1 ring-black/10 transition hover:bg-ink hover:text-white"
+                    >
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </div>

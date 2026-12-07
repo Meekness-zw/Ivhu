@@ -1,6 +1,6 @@
-import type { Category, Product, SiteContent } from "./types";
+import type { Brand, Category, Product, SiteContent } from "./types";
 
-export type { Category, Product, ProductShape, Decoration, SiteContent, HeroSlide } from "./types";
+export type { Brand, Category, Product, ProductShape, Decoration, SiteContent, HeroSlide } from "./types";
 
 /*
  * Starter catalog. The live store reads from Supabase once it's connected;
@@ -15,7 +15,11 @@ export const seedCategories: Category[] = [
   { slug: "body", name: "Body care", blurb: "Nourish head to toe", position: 4 },
 ];
 
-const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position">[] = [
+export const seedBrands: Brand[] = [
+  { slug: "ivhu", name: "ivhu", blurb: "Botanical skincare by Ruth", position: 0 },
+];
+
+const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position" | "brand">[] = [
   {
     slug: "marula-glow-oil",
     name: "Marula Glow Oil",
@@ -149,6 +153,7 @@ const seedProductData: Omit<Product, "id" | "published" | "inStock" | "position"
 export const seedProducts: Product[] = seedProductData.map((p, i) => ({
   ...p,
   id: p.slug,
+  brand: "ivhu",
   published: true,
   inStock: true,
   position: i,

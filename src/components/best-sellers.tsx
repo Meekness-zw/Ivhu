@@ -40,7 +40,7 @@ export function BestSellers({ products }: { products: Product[] }) {
                   track.current?.scrollTo({ left: 0 });
                 }}
                 className={`shrink-0 rounded-full px-4 py-2 text-sm transition ${
-                  i === active ? "text-ink ring-1 ring-ink" : "text-stone/70 ring-1 ring-black/10 hover:text-ink"
+                  i === active ? "bg-mist text-moss ring-1 ring-moss" : "text-stone/70 ring-1 ring-black/10 hover:text-ink"
                 }`}
               >
                 <sup className="mr-1 text-[9px]">0{i + 1}</sup>
@@ -68,7 +68,7 @@ export function BestSellers({ products }: { products: Product[] }) {
           </button>
           <button
             onClick={() => scroll(1)}
-            className="grid size-10 place-items-center rounded-full bg-ink text-white transition hover:bg-ink-soft"
+            className="grid size-10 place-items-center rounded-full bg-ink text-white transition hover:bg-moss"
             aria-label="Scroll right"
           >
             <ArrowRight width={18} height={18} />

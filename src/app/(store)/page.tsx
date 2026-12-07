@@ -37,7 +37,7 @@ const reviews = [
 ];
 
 export default async function Home() {
-  const [{ products, categories }, content] = await Promise.all([getCatalog(), getContent()]);
+  const [{ products, categories, brands }, content] = await Promise.all([getCatalog(), getContent()]);
   const bySlug = new Map(products.map((p) => [p.slug, p]));
 
   // Hero slides edited in Admin → Homepage. A slide photo replaces the product illustration.
@@ -51,10 +51,16 @@ export default async function Home() {
   }
 
   const countsByCategory = categories
-    .map((c) => ({ label: c.name, href: `/shop?category=${c.slug}`, count: products.filter((p) => p.category === c.slug).length }))
+    .map((c) => ({ label: c.name, href: `/shop?type=${c.slug}`, count: products.filter((p) => p.category === c.slug).length }))
     .filter((c) => c.count > 0)
     .sort((a, b) => b.count - a.count);
   const counts = [...countsByCategory.slice(0, 1), { label: "Skincare", href: "/shop", count: products.length }];
+
+  // Brands with products. The section only appears once there's more than one brand.
+  const featuredBrands = brands
+    .map((b) => ({ ...b, count: products.filter((p) => p.brand === b.slug).length }))
+    .filter((b) => b.count > 0)
+    .slice(0, 8);
 
   // Up to four categories that have products, in the admin's chosen order.
   const featuredCategories = categories
@@ -78,6 +84,59 @@ export default async function Home() {
       )}
       <BestSellers products={products} />
       <BrandValues />
+
+      {/* Shop by brand */}
+      {featuredBrands.length > 1 && (
+        <section className="px-3 pt-24 sm:px-5 sm:pt-32">
+          <div className="mx-auto max-w-[1400px]">
+            <div data-reveal className="flex flex-col gap-4 px-2 md:flex-row md:items-end md:justify-between">
+              <h2 className="text-4xl leading-[1.05] tracking-[-0.03em] sm:text-5xl">
+                Shop by <span className="font-serif text-[1.1em] text-moss italic">brand</span>
+              </h2>
+              <p className="max-w-sm text-ink-soft md:text-right">
+                Hand-picked labels that share our love of gentle, honest skincare.
+              </p>
+            </div>
+            <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {featuredBrands.map((b, i) => (
+                <Link
+                  key={b.slug}
+                  href={`/shop?brand=${b.slug}`}
+                  {...reveal(i, 90)}
+                  className="group flex flex-col rounded-[30px] bg-white p-2 ring-1 ring-black/[0.04] transition duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/60"
+                >
+                  <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[24px] bg-mist">
+                    {b.image ? (
+                      <Image
+                        src={b.image}
+                        alt=""
+                        fill
+                        sizes="(min-width: 768px) 25vw, 50vw"
+                        className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                      />
+                    ) : (
+                      <span className="font-serif text-6xl text-moss italic transition duration-700 group-hover:scale-110">
+                        {b.name.charAt(0).toLowerCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-start justify-between gap-2 px-4 pt-4 pb-3">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-xl tracking-tight">{b.name}</h3>
+                      <p className="text-sm text-stone">
+                        {b.count} product{b.count === 1 ? "" : "s"}
+                      </p>
+                    </div>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mist text-moss transition duration-300 group-hover:rotate-45 group-hover:bg-moss group-hover:text-white">
+                      <ArrowUpRight width={16} height={16} />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Featured categories */}
       <section className="px-3 pt-24 sm:px-5 sm:pt-32">
@@ -105,7 +164,7 @@ export default async function Home() {
             {featuredCategories.map((c, i) => (
               <div key={c.slug} {...reveal(i, 110)} className="w-[72%] shrink-0 snap-start sm:w-[45%] md:w-auto">
               <Link
-                href={`/shop?category=${c.slug}`}
+                href={`/shop?type=${c.slug}`}
                 className="group block rounded-[30px] bg-white p-2 ring-1 ring-black/[0.04] transition duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-28px_rgba(59,33,22,0.3)]"
               >
                 <div className="flex items-start justify-between px-4 pt-3 pb-4">
@@ -113,7 +172,7 @@ export default async function Home() {
                     <h3 className="text-xl tracking-tight">{c.name}</h3>
                     <p className="text-sm text-stone">from {formatPrice(c.from)}</p>
                   </div>
-                  <span className="grid size-9 place-items-center rounded-full bg-cream transition duration-300 group-hover:rotate-45 group-hover:bg-ink group-hover:text-white">
+                  <span className="grid size-9 place-items-center rounded-full bg-mist text-moss transition duration-300 group-hover:rotate-45 group-hover:bg-moss group-hover:text-white">
                     <ArrowUpRight width={16} height={16} />
                   </span>
                 </div>
@@ -145,7 +204,7 @@ export default async function Home() {
             <p className="relative text-sm text-ink-soft">/ Our story</p>
             <div className="relative mt-16">
               <h2 className="text-4xl leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-                <span className="font-serif italic">ivhu</span> means earth.
+                <span className="font-serif text-moss italic">ivhu</span> means earth.
                 <br />
                 That&apos;s where good skin begins.
               </h2>
@@ -161,7 +220,7 @@ export default async function Home() {
                 ["100%", "cruelty-free"],
               ].map(([value, label]) => (
                 <div key={label}>
-                  <dt className="font-serif text-4xl sm:text-5xl">{value}</dt>
+                  <dt className="font-serif text-4xl text-moss sm:text-5xl">{value}</dt>
                   <dd className="mt-1 text-xs text-ink-soft sm:text-sm">{label}</dd>
                 </div>
               ))}
@@ -189,7 +248,7 @@ export default async function Home() {
                 { icon: Drop, label: "Dermatologist tested" },
                 { icon: Sparkle, label: "All skin tones" },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-2 rounded-2xl bg-cream px-2 py-4 transition duration-500 hover:-translate-y-1 hover:bg-sand">
+                <div key={label} className="flex flex-col items-center gap-2 rounded-2xl bg-mist px-2 py-4 text-moss transition duration-500 hover:-translate-y-1 hover:bg-sage hover:text-white">
                   <Icon width={20} height={20} />
                   {label}
                 </div>
@@ -229,14 +288,14 @@ export default async function Home() {
 
       {/* Newsletter */}
       <section className="px-3 pt-24 pb-3 sm:px-5 sm:pt-32">
-        <div data-reveal className="relative mx-auto flex max-w-[1400px] flex-col items-center overflow-hidden rounded-[36px] bg-cream px-6 py-16 text-center sm:py-20">
+        <div data-reveal className="relative mx-auto flex max-w-[1400px] flex-col items-center overflow-hidden rounded-[36px] bg-mist px-6 py-16 text-center sm:py-20">
           <div aria-hidden className="pointer-events-none absolute inset-0">
             <div className="animate-drift absolute -bottom-24 -left-10 size-96 rounded-full bg-white/70 blur-3xl" />
-            <div className="animate-drift-slow absolute -top-16 right-10 size-72 rounded-full bg-sand/60 blur-3xl" />
+            <div className="animate-drift-slow absolute -top-16 right-10 size-72 rounded-full bg-sage/30 blur-3xl" />
           </div>
-          <p className="relative text-sm text-ink-soft">/ Join the circle</p>
+          <p className="relative text-sm text-moss">/ Join the circle</p>
           <h2 className="relative mt-4 max-w-2xl text-4xl leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-            Get <span className="font-serif italic text-ink-soft">10% off</span> your first order
+            Get <span className="font-serif text-moss italic">10% off</span> your first order
           </h2>
           <p className="relative mt-4 max-w-md text-ink-soft">
             Skincare tips, new launches and early access, delivered gently and never too often.

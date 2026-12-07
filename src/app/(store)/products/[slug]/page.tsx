@@ -45,13 +45,15 @@ function ProductSkeleton() {
 
 async function ProductContent({ params }: Props) {
   const { slug } = await params;
-  const [{ products, categories }, content] = await Promise.all([getCatalog(), getContent()]);
+  const [{ products, categories, brands }, content] = await Promise.all([getCatalog(), getContent()]);
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
 
   const category = categories.find((c) => c.slug === product.category);
+  const brand = brands.find((b) => b.slug === product.brand);
   const related = [
-    ...products.filter((p) => p.slug !== product.slug && p.category === product.category),
+    ...products.filter((p) => p.slug !== product.slug && p.brand === product.brand && p.category === product.category),
+    ...products.filter((p) => p.slug !== product.slug && p.brand !== product.brand && p.category === product.category),
     ...products.filter((p) => p.slug !== product.slug && p.category !== product.category && p.bestSeller),
   ].slice(0, 3);
 
@@ -68,7 +70,7 @@ async function ProductContent({ params }: Props) {
             className="aspect-[4/5] w-full rounded-[36px] sm:aspect-square lg:aspect-[5/6]"
           />
           <div className="absolute top-6 left-6 flex gap-2">
-            {product.isNew && <span className="rounded-full bg-white/80 px-3 py-1 text-xs backdrop-blur">New</span>}
+            {product.isNew && <span className="rounded-full bg-mist/90 px-3 py-1 text-xs text-moss backdrop-blur">New</span>}
             {product.bestSeller && (
               <span className="rounded-full bg-white/80 px-3 py-1 text-xs backdrop-blur">Best seller</span>
             )}
@@ -80,14 +82,27 @@ async function ProductContent({ params }: Props) {
             <Link href="/shop" className="hover:text-ink">
               / Shop
             </Link>{" "}
+            {brand && (
+              <Link href={`/shop?brand=${brand.slug}`} className="hover:text-ink">
+                / {brand.name}
+              </Link>
+            )}{" "}
             {category && (
-              <Link href={`/shop?category=${category.slug}`} className="hover:text-ink">
+              <Link href={`/shop?${brand ? `brand=${brand.slug}&` : ""}type=${category.slug}`} className="hover:text-ink">
                 / {category.name}
               </Link>
             )}
           </nav>
 
-          <h1 className="mt-8 text-5xl leading-[1] tracking-[-0.03em] sm:text-6xl">{product.name}</h1>
+          {brand && (
+            <Link
+              href={`/shop?brand=${brand.slug}`}
+              className="mt-8 inline-flex rounded-full bg-mist px-3 py-1 text-xs tracking-[0.18em] text-moss uppercase transition hover:bg-moss hover:text-white"
+            >
+              {brand.name}
+            </Link>
+          )}
+          <h1 className={`${brand ? "mt-4" : "mt-8"} text-5xl leading-[1] tracking-[-0.03em] sm:text-6xl`}>{product.name}</h1>
           <p className="mt-3 text-lg text-ink-soft">{product.subtitle}</p>
 
           <div className="mt-8 flex items-center gap-3">
@@ -102,7 +117,7 @@ async function ProductContent({ params }: Props) {
 
           <div className="mt-6 flex flex-wrap gap-2">
             {product.keyIngredients.map((i) => (
-              <span key={i} className="rounded-full bg-sand px-3 py-1.5 text-xs text-ink-soft">
+              <span key={i} className="rounded-full bg-mist px-3 py-1.5 text-xs text-moss">
                 {i}
               </span>
             ))}
