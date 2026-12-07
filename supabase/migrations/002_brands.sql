@@ -21,36 +21,46 @@ create index if not exists products_brand_idx on public.products (brand);
 
 -- 2. The brands already in the store, matched by the start of each product name.
 --    Anything that doesn't match stays without a brand; set it in Admin → Products.
-create temporary table if not exists brand_list (slug text, name text, prefix text, position int);
-truncate brand_list;
-insert into brand_list values
-  ('anua',             'Anua',             'anua',             0),
-  ('axis-y',           'Axis-Y',           'axis-y',           1),
-  ('beauty-of-joseon', 'Beauty of Joseon', 'beauty of joseon', 2),
-  ('benzac',           'Benzac',           'benzac',           3),
-  ('biodance',         'Biodance',         'biodance',         4),
-  ('bondi-sands',      'Bondi Sands',      'bondi sands',      5),
-  ('cosrx',            'COSRX',            'cosrx',            6),
-  ('daise',            'Daise',            'daise',            7),
-  ('dove',             'Dove',             'dove',             8),
-  ('dr-althea',        'Dr. Althea',       'dr althea',        9),
-  ('eucerin',          'Eucerin',          'eucerin',          10),
-  ('la-roche-posay',   'La Roche-Posay',   'la roche-posay',   11),
-  ('medicube',         'Medicube',         'medicube',         12),
-  ('sunday-rain',      'Sunday Rain',      'sunday rain',      13),
-  ('vaseline',         'Vaseline',         'vaseline',         14);
-
-insert into public.brands (slug, name, position)
-select slug, name, position from brand_list
+insert into public.brands (slug, name, position) values
+  ('anua',             'Anua',             0),
+  ('axis-y',           'Axis-Y',           1),
+  ('beauty-of-joseon', 'Beauty of Joseon', 2),
+  ('benzac',           'Benzac',           3),
+  ('biodance',         'Biodance',         4),
+  ('bondi-sands',      'Bondi Sands',      5),
+  ('cosrx',            'COSRX',            6),
+  ('daise',            'Daise',            7),
+  ('dove',             'Dove',             8),
+  ('dr-althea',        'Dr. Althea',       9),
+  ('eucerin',          'Eucerin',          10),
+  ('la-roche-posay',   'La Roche-Posay',   11),
+  ('medicube',         'Medicube',         12),
+  ('sunday-rain',      'Sunday Rain',      13),
+  ('vaseline',         'Vaseline',         14)
 on conflict (slug) do nothing;
 
 update public.products p
 set brand = b.slug
-from brand_list b
+from (values
+  ('anua',             'anua'),
+  ('axis-y',           'axis-y'),
+  ('beauty-of-joseon', 'beauty of joseon'),
+  ('benzac',           'benzac'),
+  ('biodance',         'biodance'),
+  ('bondi-sands',      'bondi sands'),
+  ('cosrx',            'cosrx'),
+  ('daise',            'daise'),
+  ('dove',             'dove'),
+  ('dr-althea',        'dr althea'),
+  ('eucerin',          'eucerin'),
+  ('la-roche-posay',   'la roche-posay'),
+  ('medicube',         'medicube'),
+  ('sunday-rain',      'sunday rain'),
+  ('vaseline',         'vaseline')
+) as b (slug, prefix)
 where p.brand is null
-  and lower(p.name) like b.prefix || '%';
-
-drop table brand_list;
+  and lower(p.name) like b.prefix || '%'
+  and exists (select 1 from public.brands where slug = b.slug);
 
 -- 3. "Anua" was set up as a category; it's a brand now. Move its products to
 --    a product type, then remove the empty category.
