@@ -25,6 +25,18 @@ type HeroProps = {
   counts: { label: string; href: string; count: number }[];
 };
 
+/** A small hand-drawn sprig: a curved stem with three leaves. */
+function Sprig({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden className={className}>
+      <path d="M2.5 13.5C6 11 9 7.5 13.5 2.5" />
+      <path d="M6 10.4c-.2-2 .6-3.4 2.3-4.1.3 1.9-.5 3.3-2.3 4.1Z" fill="currentColor" fillOpacity=".25" />
+      <path d="M9.4 6.6c.1-1.9 1.1-3.1 2.9-3.5 0 1.9-1 3.1-2.9 3.5Z" fill="currentColor" fillOpacity=".25" />
+      <path d="M5.6 11c1.7-.9 3.3-.7 4.6.5-1.6 1-3.2.8-4.6-.5Z" fill="currentColor" fillOpacity=".25" />
+    </svg>
+  );
+}
+
 /** "Unlock the glow *that's already* yours" → words with a serif flag. */
 function parseHeadline(text: string) {
   return text.split(/(\*[^*]+\*)/).flatMap((part) => {
@@ -61,9 +73,13 @@ export function Hero({ eyebrow, headline: headlineText, subtext, slides, counts 
         {/* Copy */}
         <div className="flex flex-col px-6 pt-14 pb-6 sm:px-10 lg:pt-10 lg:pb-8">
           <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-mist px-3.5 py-1.5 text-sm text-moss">
-              <span className="size-1.5 rounded-full bg-sage" aria-hidden />
-              {eyebrow}
+            {/* Editorial label: hairlines draw outwards, a sprig either side */}
+            <p className="animate-fade-up flex items-center gap-3 text-moss">
+              <span aria-hidden className="animate-line-grow h-px w-10 origin-right bg-gradient-to-l from-sage to-transparent sm:w-20" />
+              <Sprig className="h-5 w-5 text-sage" />
+              <span className="text-xs font-semibold tracking-[0.32em] uppercase sm:text-[13px]">{eyebrow}</span>
+              <Sprig className="h-5 w-5 -scale-x-100 text-sage" />
+              <span aria-hidden className="animate-line-grow h-px w-10 origin-left bg-gradient-to-r from-sage to-transparent sm:w-20" />
             </p>
             <h1 className="mt-5 max-w-xl text-[44px] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[72px]">
               {headline.map((w, i) => (

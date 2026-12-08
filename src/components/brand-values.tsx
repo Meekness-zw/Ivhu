@@ -1,11 +1,11 @@
-import { Drop, Heart, Leaf, Sparkle } from "./icons";
+import { LeafHeartIcon, PureDropIcon, SkinTonesIcon, SprigIcon } from "./botanical-icons";
 import { reveal } from "@/lib/reveal";
 
 const values = [
-  { icon: Leaf, title: "Plant powered", text: "African botanicals at the heart of every formula." },
-  { icon: Heart, title: "Cruelty-free", text: "Never tested on animals, from start to shelf." },
-  { icon: Sparkle, title: "Every skin tone", text: "Formulated with deeper skin tones in mind." },
-  { icon: Drop, title: "No parabens", text: "Short, honest ingredient lists with nothing harsh." },
+  { icon: SprigIcon, title: "Plant powered", text: "African botanicals at the heart of every formula." },
+  { icon: LeafHeartIcon, title: "Cruelty-free", text: "Never tested on animals, from start to shelf." },
+  { icon: SkinTonesIcon, title: "Every skin tone", text: "Formulated with deeper skin tones in mind." },
+  { icon: PureDropIcon, title: "No parabens", text: "Short, honest ingredient lists with nothing harsh." },
 ];
 
 /** A calm, static row of brand promises. */
@@ -19,9 +19,7 @@ export function BrandValues() {
             {...reveal(i, 90)}
             className="group flex flex-col gap-4 rounded-[28px] bg-white p-6 ring-1 ring-black/[0.04] sm:flex-row sm:items-start sm:p-7"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-mist text-moss transition duration-500 group-hover:bg-moss group-hover:text-white">
-              <Icon width={20} height={20} />
-            </span>
+            <Icon width={40} height={40} className="shrink-0 text-moss transition duration-700 ease-out group-hover:-translate-y-0.5" />
             <div>
               <p className="text-lg tracking-tight">
                 {i % 2 ? <span className="font-serif text-xl italic">{title}</span> : title}

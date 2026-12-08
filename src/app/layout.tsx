@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Instrument_Serif } from "next/font/google";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import "./globals.css";
 
-const sans = Inter_Tight({
-  variable: "--font-inter-tight",
+/** Body text, navigation, buttons, prices and product names. */
+const sans = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
-const serif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+/** Hero and section headings. */
+const serif = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
 });
 

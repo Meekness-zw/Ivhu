@@ -102,7 +102,7 @@ async function ProductContent({ params }: Props) {
               {brand.name}
             </Link>
           )}
-          <h1 className={`${brand ? "mt-4" : "mt-8"} text-5xl leading-[1] tracking-[-0.03em] sm:text-6xl`}>{product.name}</h1>
+          <h1 className={`${brand ? "mt-4" : "mt-8"} font-sans text-5xl leading-[1] tracking-[-0.03em] sm:text-6xl`}>{product.name}</h1>
           <p className="mt-3 text-lg text-ink-soft">{product.subtitle}</p>
 
           <div className="mt-8 flex items-center gap-3">

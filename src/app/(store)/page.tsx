@@ -5,7 +5,8 @@ import { Newsletter } from "@/components/newsletter";
 import { BrandValues } from "@/components/brand-values";
 import { reveal } from "@/lib/reveal";
 import { ProductVisual } from "@/components/product-visual";
-import { ArrowUpRight, Drop, Leaf, Sparkle } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
+import { LaurelCheckIcon, SkinTonesIcon, SprigIcon } from "@/components/botanical-icons";
 import Image from "next/image";
 import { formatPrice } from "@/lib/format";
 import { getCatalog, getContent } from "@/lib/data";
@@ -91,7 +92,7 @@ export default async function Home() {
           <div className="mx-auto max-w-[1400px]">
             <div data-reveal className="flex flex-col gap-4 px-2 md:flex-row md:items-end md:justify-between">
               <h2 className="text-4xl leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-                Shop by <span className="font-serif text-[1.1em] text-moss italic">brand</span>
+                Shop by <span className="font-serif text-moss italic">brand</span>
               </h2>
               <p className="max-w-sm text-ink-soft md:text-right">
                 Hand-picked labels that share our love of gentle, honest skincare.
@@ -143,8 +144,8 @@ export default async function Home() {
         <div className="mx-auto max-w-[1400px]">
           <div data-reveal className="flex flex-col gap-6 px-2 md:flex-row md:items-end md:justify-between">
             <h2 className="max-w-md text-4xl leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-              <span className="font-serif text-[1.1em]">Featured</span> rituals, shop our{" "}
-              <span className="font-serif text-[1.1em] italic">top</span> picks
+              <span className="font-serif">Featured</span> rituals, shop our{" "}
+              <span className="font-serif italic">top</span> picks
             </h2>
             <div className="max-w-sm md:text-right">
               <p className="text-ink-soft">
@@ -244,12 +245,12 @@ export default async function Home() {
             </ul>
             <div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-ink-soft">
               {[
-                { icon: Leaf, label: "Plant powered" },
-                { icon: Drop, label: "Dermatologist tested" },
-                { icon: Sparkle, label: "All skin tones" },
+                { icon: SprigIcon, label: "Plant powered" },
+                { icon: LaurelCheckIcon, label: "Dermatologist tested" },
+                { icon: SkinTonesIcon, label: "All skin tones" },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-2 rounded-2xl bg-mist px-2 py-4 text-moss transition duration-500 hover:-translate-y-1 hover:bg-sage hover:text-white">
-                  <Icon width={20} height={20} />
+                <div key={label} className="flex flex-col items-center gap-2 rounded-2xl px-2 py-4 text-moss ring-1 ring-sage/30 transition duration-500 hover:-translate-y-1 hover:bg-mist/60 hover:ring-sage">
+                  <Icon width={32} height={32} />
                   {label}
                 </div>
               ))}

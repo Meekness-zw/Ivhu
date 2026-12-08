@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ProductCard } from "@/components/product-card";
 import { Search } from "@/components/icons";
+import { LiquidTabs } from "@/components/liquid-tabs";
 import type { Brand, Category, Product } from "@/lib/types";
 
 const sorts = {
@@ -57,33 +57,44 @@ export function ShopCatalog({ products, categories, brands }: Props) {
         ? [...filtered].sort((a, b) => b.price - a.price)
         : filtered;
 
+  const brandPill = (active: boolean) =>
+    `shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 text-[15px] transition-colors duration-300 ${
+      active ? "text-white delay-150" : "text-ink-soft hover:text-moss"
+    }`;
+
   const pill = (active: boolean) =>
-    `shrink-0 rounded-full px-4 py-2 text-sm transition ${
-      active ? "bg-moss text-white" : "bg-white text-ink-soft ring-1 ring-black/5 hover:text-ink hover:ring-sage/60"
+    `shrink-0 rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
+      active ? "text-white delay-150" : "text-ink-soft hover:text-ink"
     }`;
 
   return (
     <>
       {shownBrands.length > 0 && (
-        <section aria-labelledby="brands-heading" className="mt-3 rounded-[36px] bg-white p-3 sm:p-4">
-          <div className="flex items-baseline justify-between px-3 pt-2 pb-4">
-            <h2 id="brands-heading" className="scroll-mt-28 text-xl tracking-tight">
-              Shop by <span className="font-serif text-2xl italic">brand</span>
+        <section aria-labelledby="brands-heading" className="mt-3 rounded-[36px] bg-white px-4 pt-5 pb-4 sm:px-6">
+          <div className="flex items-baseline justify-between px-2 pb-3">
+            <h2 id="brands-heading" className="scroll-mt-28 text-2xl">
+              Shop by <span className="text-moss italic">brand</span>
             </h2>
             <p className="text-sm text-stone">{shownBrands.length} {shownBrands.length === 1 ? "brand" : "brands"}</p>
           </div>
-          <div className="no-scrollbar flex snap-x gap-2 overflow-x-auto">
-            <BrandTile href={shopHref()} active={!brand} name="All brands" count={products.length} />
-            {shownBrands.map((b) => (
-              <BrandTile
-                key={b.slug}
-                href={shopHref(b.slug)}
-                active={brand?.slug === b.slug}
-                name={b.name}
-                image={b.image}
-                count={brandCounts.get(b.slug) ?? 0}
-              />
-            ))}
+          <div className="no-scrollbar -mx-1 overflow-x-auto px-1 [mask-image:linear-gradient(to_right,black_90%,transparent)]">
+            <LiquidTabs activeKey={brand?.slug ?? "all"} className="gap-1 py-1 pr-16">
+              <Link href={shopHref()} scroll={false} data-liquid-key="all" className={brandPill(!brand)}>
+                All brands <sup className="ml-0.5 text-[10px] opacity-60">{products.length}</sup>
+              </Link>
+              {shownBrands.map((b) => (
+                <Link
+                  key={b.slug}
+                  href={shopHref(b.slug)}
+                  scroll={false}
+                  data-liquid-key={b.slug}
+                  aria-current={brand?.slug === b.slug ? "page" : undefined}
+                  className={brandPill(brand?.slug === b.slug)}
+                >
+                  {b.name} <sup className="ml-0.5 text-[10px] opacity-60">{brandCounts.get(b.slug)}</sup>
+                </Link>
+              ))}
+            </LiquidTabs>
           </div>
         </section>
       )}
@@ -101,16 +112,25 @@ export function ShopCatalog({ products, categories, brands }: Props) {
       )}
 
       <div className="sticky top-[84px] z-30 mt-3 flex flex-col gap-3 rounded-[28px] bg-paper/85 py-2 backdrop-blur-xl lg:flex-row lg:items-center lg:justify-between">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto" aria-label="Product type">
-          <Link href={shopHref(brand?.slug)} scroll={false} className={pill(!type)}>
-            All types <sup className="text-[9px] opacity-60">{inBrand.length}</sup>
-          </Link>
-          {types.map((c) => (
-            <Link key={c.slug} href={shopHref(brand?.slug, c.slug)} scroll={false} className={pill(type?.slug === c.slug)}>
-              {c.name} <sup className="text-[9px] opacity-60">{c.count}</sup>
+        <nav className="no-scrollbar overflow-x-auto" aria-label="Product type">
+          <LiquidTabs activeKey={type?.slug ?? "all"} className="gap-0.5 p-1">
+            <Link href={shopHref(brand?.slug)} scroll={false} data-liquid-key="all" className={pill(!type)}>
+              All types <sup className="text-[9px] opacity-60">{inBrand.length}</sup>
             </Link>
-          ))}
-        </div>
+            {types.map((c) => (
+              <Link
+                key={c.slug}
+                href={shopHref(brand?.slug, c.slug)}
+                scroll={false}
+                data-liquid-key={c.slug}
+                aria-current={type?.slug === c.slug ? "page" : undefined}
+                className={pill(type?.slug === c.slug)}
+              >
+                {c.name} <sup className="text-[9px] opacity-60">{c.count}</sup>
+              </Link>
+            ))}
+          </LiquidTabs>
+        </nav>
         <div className="flex gap-2">
           <label className="flex h-10 flex-1 items-center gap-2 rounded-full bg-white px-4 ring-1 ring-black/5 focus-within:ring-sage lg:w-64 lg:flex-none">
             <Search width={16} height={16} className="text-stone" />
@@ -158,38 +178,5 @@ export function ShopCatalog({ products, categories, brands }: Props) {
         </div>
       )}
     </>
-  );
-}
-
-function BrandTile({ href, active, name, image, count }: { href: string; active: boolean; name: string; image?: string | null; count: number }) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      aria-current={active ? "page" : undefined}
-      className={`group flex w-[190px] shrink-0 snap-start items-center gap-3 rounded-[24px] p-2 pr-4 transition duration-300 ${
-        active ? "bg-mist ring-2 ring-moss" : "bg-cream/60 ring-1 ring-black/[0.04] hover:bg-mist"
-      }`}
-    >
-      {image ? (
-        <span className="relative size-14 shrink-0 overflow-hidden rounded-[18px] bg-white">
-          <Image src={image} alt="" fill sizes="56px" className="object-cover transition duration-500 group-hover:scale-105" />
-        </span>
-      ) : (
-        <span
-          className={`grid size-14 shrink-0 place-items-center rounded-[18px] font-serif text-2xl italic transition ${
-            active ? "bg-moss text-white" : "bg-white text-moss group-hover:bg-sage group-hover:text-white"
-          }`}
-        >
-          {name === "All brands" ? "✦" : name.charAt(0).toLowerCase()}
-        </span>
-      )}
-      <span className="min-w-0">
-        <span className="block truncate tracking-tight">{name}</span>
-        <span className="text-xs text-stone">
-          {count} product{count === 1 ? "" : "s"}
-        </span>
-      </span>
-    </Link>
   );
 }

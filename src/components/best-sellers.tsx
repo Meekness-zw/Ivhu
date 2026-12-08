@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ProductCard } from "./product-card";
+import { LiquidTabs } from "./liquid-tabs";
 import { ArrowLeft, ArrowRight } from "./icons";
 import type { Product } from "@/lib/types";
 
@@ -29,24 +30,29 @@ export function BestSellers({ products }: { products: Product[] }) {
       <div className="mx-auto max-w-[1400px] rounded-[36px] bg-white px-4 py-8 sm:px-8 sm:py-10">
         <div className="flex flex-col gap-5 px-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-lg">/ Products</p>
-          <div className="no-scrollbar -mx-2 flex gap-2 overflow-x-auto px-2" role="tablist">
-            {tabs.map((t, i) => (
-              <button
-                key={t.label}
-                role="tab"
-                aria-selected={i === active}
-                onClick={() => {
-                  setActive(i);
-                  track.current?.scrollTo({ left: 0 });
-                }}
-                className={`shrink-0 rounded-full px-4 py-2 text-sm transition ${
-                  i === active ? "bg-mist text-moss ring-1 ring-moss" : "text-stone/70 ring-1 ring-black/10 hover:text-ink"
-                }`}
-              >
-                <sup className="mr-1 text-[9px]">0{i + 1}</sup>
-                {t.label}
-              </button>
-            ))}
+          <div className="no-scrollbar -mx-2 overflow-x-auto px-2">
+            <LiquidTabs activeKey={tabs[active]?.label ?? ""} className="gap-1 p-1">
+              <div role="tablist" className="contents">
+                {tabs.map((t, i) => (
+                  <button
+                    key={t.label}
+                    role="tab"
+                    data-liquid-key={t.label}
+                    aria-selected={i === active}
+                    onClick={() => {
+                      setActive(i);
+                      track.current?.scrollTo({ left: 0 });
+                    }}
+                    className={`shrink-0 rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
+                      i === active ? "text-white delay-150" : "text-stone hover:text-ink"
+                    }`}
+                  >
+                    <sup className="mr-1 text-[9px] opacity-70">0{i + 1}</sup>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </LiquidTabs>
           </div>
         </div>
 

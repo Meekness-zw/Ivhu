@@ -94,68 +94,65 @@ export function Header({ categories, brands }: { categories: Category[]; brands:
         </div>
       </div>
 
-      {/* Menu sheet */}
+      {/* Menu sheet: a light, compact dropdown */}
       <div
         className={`mx-auto mt-2 max-w-[1400px] overflow-hidden rounded-[28px] bg-white ring-1 ring-black/5 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
-          menuOpen ? "max-h-[640px] opacity-100" : "pointer-events-none max-h-0 opacity-0"
+          menuOpen ? "max-h-[85vh] overflow-y-auto opacity-100" : "pointer-events-none max-h-0 opacity-0"
         }`}
       >
-        <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[1.2fr_1fr]">
-          <ul className="space-y-1">
-            {nav.map((n, i) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="group flex items-baseline gap-4 py-1 text-4xl tracking-tight sm:text-5xl"
-                >
-                  <span className="text-xs text-stone tabular-nums">0{i + 1}</span>
-                  <span className="transition group-hover:translate-x-1 group-hover:font-serif">{n.label}</span>
-                </Link>
-              </li>
+        <div className="grid gap-8 px-6 py-8 sm:grid-cols-2 sm:px-10 lg:grid-cols-[1fr_2fr_1fr] lg:gap-12">
+          <MenuColumn title="Menu">
+            {nav.map((n) => (
+              <MenuLink key={n.href} href={n.href} onClick={() => setMenuOpen(false)} large>
+                {n.label}
+              </MenuLink>
             ))}
-          </ul>
-          <div className="space-y-8">
-            {brands.length > 0 && (
-              <div>
-                <p className="text-xs tracking-[0.18em] text-moss uppercase">Shop by brand</p>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {brands.map((b) => (
-                    <li key={b.slug}>
-                      <Link
-                        href={`/shop?brand=${b.slug}`}
-                        onClick={() => setMenuOpen(false)}
-                        className="inline-flex items-center gap-2 rounded-full bg-mist py-2.5 pr-5 pl-2.5 text-base text-moss transition hover:bg-moss hover:text-white"
-                      >
-                        <span className="grid size-7 place-items-center rounded-full bg-white font-serif text-lg text-moss italic">
-                          {b.name.charAt(0).toLowerCase()}
-                        </span>
-                        {b.name}
-                      </Link>
-                    </li>
+          </MenuColumn>
+
+          {brands.length > 0 && (
+            <MenuColumn title="Brands" className="sm:order-last sm:col-span-2 lg:order-none lg:col-span-1">
+              <div className="columns-2 gap-8 sm:columns-3">
+                {[...brands]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((b) => (
+                    <MenuLink key={b.slug} href={`/shop?brand=${b.slug}`} onClick={() => setMenuOpen(false)}>
+                      {b.name}
+                    </MenuLink>
                   ))}
-                </ul>
               </div>
-            )}
-            <div>
-              <p className="text-xs tracking-[0.18em] text-stone uppercase">Shop by type</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {categories.map((c) => (
-                  <li key={c.slug}>
-                    <Link
-                      href={`/shop?type=${c.slug}`}
-                      onClick={() => setMenuOpen(false)}
-                      className="inline-block rounded-full px-4 py-2 text-sm ring-1 ring-black/10 transition hover:bg-ink hover:text-white"
-                    >
-                      {c.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+            </MenuColumn>
+          )}
+
+          <MenuColumn title="Product types">
+            {categories.map((c) => (
+              <MenuLink key={c.slug} href={`/shop?type=${c.slug}`} onClick={() => setMenuOpen(false)}>
+                {c.name}
+              </MenuLink>
+            ))}
+          </MenuColumn>
         </div>
       </div>
     </header>
+  );
+}
+
+function MenuColumn({ title, className = "", children }: { title: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={className}>
+      <p className="mb-3 text-[11px] tracking-[0.2em] text-stone uppercase">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function MenuLink({ href, onClick, large, children }: { href: string; onClick: () => void; large?: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={`block w-fit py-1 transition-colors duration-200 hover:text-moss ${large ? "text-lg text-ink" : "text-[15px] text-ink-soft"}`}
+    >
+      {children}
+    </Link>
   );
 }

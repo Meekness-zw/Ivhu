@@ -16,8 +16,8 @@
   --color-moss: #556850; /* the "by Ruth" lettering: green buttons and text (white text on it passes AA) */
   --color-mist: #eaf2e8; /* the logo's pale ring: soft green panels */
 
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
 
   --animate-fade-up: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.6s ease both;
@@ -25,6 +25,7 @@
   --animate-drift-slow: drift 30s ease-in-out infinite reverse;
   --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
   --animate-breathe: breathe 6s ease-in-out infinite;
+  --animate-line-grow: line-grow 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
 }
 
 @keyframes drift {
@@ -37,6 +38,17 @@
   }
   66% {
     transform: translate(-5%, 6%) scale(0.95);
+  }
+}
+
+@keyframes line-grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
   }
 }
 
@@ -121,6 +133,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Hero and section headings use Cormorant Garamond; product names (h3, product page title) stay in Manrope. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+  }
+}
+
 ::selection {
   background: var(--color-sand);
 }
@@ -171,6 +192,44 @@ details > summary::-webkit-details-marker {
 .svg-sway {
   transform-origin: 30% 100%;
   animation: sway 5s ease-in-out infinite;
+}
+
+/* ---------- Liquid tabs (see components/liquid-tabs.tsx) ---------- */
+/* At rest the pill breathes gently and a bubble drifts inside it, nudging soft bulges at the edges. */
+.liquid-wobble {
+  animation: liquid-wobble 3.6s ease-in-out infinite;
+}
+.liquid-drift {
+  animation: liquid-drift 5.2s ease-in-out infinite;
+}
+
+@keyframes liquid-wobble {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  33% {
+    transform: scale(1.02, 0.95);
+  }
+  66% {
+    transform: scale(0.99, 1.04);
+  }
+}
+
+@keyframes liquid-drift {
+  0%,
+  100% {
+    transform: translate(calc(var(--roam, 0px) * -1), 0);
+  }
+  25% {
+    transform: translate(0, calc(var(--rise, 0px) * -1));
+  }
+  50% {
+    transform: translate(var(--roam, 0px), 0);
+  }
+  75% {
+    transform: translate(0, var(--rise, 0px));
+  }
 }
 
 /* ---------- Scroll reveal (see components/scroll-reveal.tsx) ---------- */
