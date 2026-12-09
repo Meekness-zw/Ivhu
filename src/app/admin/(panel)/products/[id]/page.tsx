@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { fetchAllProducts, fetchBrands, fetchCategories, fetchProductById, hasInventory } from "@/lib/data";
+import { fetchAllProducts, fetchBrands, fetchCategories, fetchProductById, hasGallery, hasInventory, hasVariants } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { PageHeader } from "@/components/admin/ui";
 import { SetupNotice } from "@/components/admin/setup-notice";
@@ -45,19 +45,21 @@ async function Editor({ params }: { params: PageProps<"/admin/products/[id]">["p
   if (!isSupabaseConfigured()) return (<>{header}<SetupNotice /></>);
   if (!isNew && !UUID.test(id)) notFound();
 
-  const [product, categories, brands, all, inventory] = await Promise.all([
+  const [product, categories, brands, all, inventory, variantsReady, galleryReady] = await Promise.all([
     isNew ? Promise.resolve(null) : fetchProductById(id),
     fetchCategories(),
     fetchBrands(),
     fetchAllProducts(),
     hasInventory(),
+    hasVariants(),
+    hasGallery(),
   ]);
   if (!isNew && !product) notFound();
 
   return (
     <>
       {header}
-      <ProductForm product={product} categories={categories} brands={brands} nextPosition={all.length} inventory={inventory} />
+      <ProductForm product={product} categories={categories} brands={brands} nextPosition={all.length} inventory={inventory} variantsReady={variantsReady} galleryReady={galleryReady} />
     </>
   );
 }

@@ -6,7 +6,7 @@ import { uploadImage } from "@/app/admin/actions";
 import { Spinner } from "./ui";
 
 /** Shrinks large photos in the browser so uploads stay fast and under the size limit. */
-async function compress(file: File, maxSide = 2000, quality = 0.86): Promise<File> {
+export async function compress(file: File, maxSide = 2000, quality = 0.86): Promise<File> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
   try {
     const bitmap = await createImageBitmap(file);

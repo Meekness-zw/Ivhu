@@ -11,7 +11,6 @@ const nav = [
   { href: "/shop", label: "Shop all" },
   { href: "/shop#brands-heading", label: "Brands" },
   { href: "/#best-sellers", label: "Best sellers" },
-  { href: "/#story", label: "Our story" },
 ];
 
 export function Header({ categories, brands }: { categories: Category[]; brands: Brand[] }) {

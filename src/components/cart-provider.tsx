@@ -9,9 +9,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import type { Product } from "@/lib/types";
+import type { Product, Variant } from "@/lib/types";
 
-export type CartLine = { slug: string; qty: number };
+/** variant = the chosen option id (size, colour...), when the product has options. */
+export type CartLine = { slug: string; qty: number; variant?: string };
+
+/** One bag line per product + option. */
+export const lineKey = (slug: string, variant?: string) => (variant ? `${slug}::${variant}` : slug);
+const keyOf = (l: CartLine) => lineKey(l.slug, l.variant);
 
 const STORAGE_KEY = "ivhu-cart";
 const EMPTY: CartLine[] = [];
@@ -68,12 +73,13 @@ const getServerSnapshot = () => EMPTY;
 
 /* ---------- context ---------- */
 type CartContextValue = {
-  items: (CartLine & { product: Product })[];
+  items: (CartLine & { key: string; product: Product; option?: Variant; price: number })[];
   count: number;
   subtotal: number;
-  add: (slug: string, qty?: number) => void;
-  setQty: (slug: string, qty: number) => void;
-  remove: (slug: string) => void;
+  add: (slug: string, qty?: number, variant?: string) => void;
+  /** key from lineKey() / items[].key */
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   isOpen: boolean;
   freeShippingThreshold: number;
   openCart: () => void;
@@ -94,39 +100,40 @@ export function CartProvider({
   const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [isOpen, setIsOpen] = useState(false);
 
-  const add = useCallback((slug: string, qty = 1) => {
-    const existing = lines.find((l) => l.slug === slug);
+  const add = useCallback((slug: string, qty = 1, variant?: string) => {
+    const key = lineKey(slug, variant);
+    const existing = lines.find((l) => keyOf(l) === key);
     write(
       existing
-        ? lines.map((l) => (l.slug === slug ? { ...l, qty: l.qty + qty } : l))
-        : [...lines, { slug, qty }],
+        ? lines.map((l) => (keyOf(l) === key ? { ...l, qty: l.qty + qty } : l))
+        : [...lines, variant ? { slug, qty, variant } : { slug, qty }],
     );
     setIsOpen(true);
   }, []);
 
-  const setQty = useCallback((slug: string, qty: number) => {
-    write(
-      qty <= 0
-        ? lines.filter((l) => l.slug !== slug)
-        : lines.map((l) => (l.slug === slug ? { ...l, qty } : l)),
-    );
+  const setQty = useCallback((key: string, qty: number) => {
+    write(qty <= 0 ? lines.filter((l) => keyOf(l) !== key) : lines.map((l) => (keyOf(l) === key ? { ...l, qty } : l)));
   }, []);
 
-  const remove = useCallback((slug: string) => {
-    write(lines.filter((l) => l.slug !== slug));
+  const remove = useCallback((key: string) => {
+    write(lines.filter((l) => keyOf(l) !== key));
   }, []);
 
   const value = useMemo<CartContextValue>(() => {
-    // Items that were removed, hidden or sold out since they were added are dropped.
+    // Items (or options) that were removed, hidden or sold out since they were added are dropped.
     const bySlug = new Map(products.map((p) => [p.slug, p]));
     const items = current.flatMap((l) => {
       const product = bySlug.get(l.slug);
-      return product && product.inStock ? [{ ...l, product }] : [];
+      if (!product || !product.inStock) return [];
+      const options = product.variants ?? [];
+      if (!options.length) return [{ ...l, key: keyOf(l), product, price: product.price }];
+      const option = options.find((v) => v.id === l.variant);
+      return option ? [{ ...l, key: keyOf(l), product, option, price: option.price ?? product.price }] : [];
     });
     return {
       items,
       count: items.reduce((n, i) => n + i.qty, 0),
-      subtotal: items.reduce((n, i) => n + i.qty * i.product.price, 0),
+      subtotal: items.reduce((n, i) => n + i.qty * i.price, 0),
       add,
       setQty,
       remove,

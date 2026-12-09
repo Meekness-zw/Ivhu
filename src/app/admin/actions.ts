@@ -127,13 +127,37 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
     // and a stock count once inventory is set up (migration 003).
     const { brand, ...rest } = productToRow(product);
     const row: Record<string, unknown> = { ...rest, ...(fd.has("brand") ? { brand } : {}), updated_at: new Date().toISOString() };
-    if (fd.has("stock")) {
+    // Options (sizes, colours...) are sent once the variants update has been run (migration 004).
+    const variants = fd.has("variants") ? parseVariants(str(fd, "variants", 50_000)) : null;
+    if (variants && "error" in variants) return fail(variants.error);
+    if (variants) row.variant_type = variants.list.length ? str(fd, "variantType", 30) || "Option" : "";
+
+    // Extra photos are sent once the gallery update has been run (migration 005).
+    if (fd.has("images")) {
+      let images: unknown;
+      try {
+        images = JSON.parse(str(fd, "images", 20_000) || "[]");
+      } catch {
+        return fail("Couldn't read the photos. Please try again.");
+      }
+      const main = str(fd, "image");
+      row.images = [
+        ...new Set(
+          (Array.isArray(images) ? images : [])
+            .map((u) => String(u).trim())
+            .filter((u) => /^https:\/\/\S+$/.test(u) && u.length < 600 && u !== main),
+        ),
+      ].slice(0, 12);
+    }
+
+    if (fd.has("stock") && !variants?.list.length) {
       const stock = parseStock(str(fd, "stock"));
       if (Number.isNaN(stock)) return fail("Enter the units in stock as a whole number, or leave it empty.");
       row.stock = stock;
       row.in_stock = stock === null ? true : stock > 0;
     }
 
+    let productId = id;
     if (id) {
       const { data: before } = await db().from("products").select("slug").eq("id", id).maybeSingle();
       const { error } = await db().from("products").update(row).eq("id", id);
@@ -141,8 +165,14 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
       // Keep homepage hero slides pointing at the product if its URL name changed.
       if (before && before.slug !== slug) await renameSlugInContent(before.slug, slug);
     } else {
-      const { error } = await db().from("products").insert(row);
+      const { data, error } = await db().from("products").insert(row).select("id").single();
       if (error) return fail(friendlyDbError(error.message));
+      productId = data.id;
+    }
+
+    if (variants) {
+      const problem = await saveVariants(productId, variants.list);
+      if (problem) return fail(problem);
     }
 
     updateTag(CATALOG_TAG);
@@ -156,6 +186,78 @@ export async function deleteProduct(id: string): Promise<ActionState> {
     if (error) return fail(error.message);
     updateTag(CATALOG_TAG);
     return { ok: true, message: "Product deleted." };
+  });
+}
+
+type VariantInput = { id?: string; name: string; swatch: string | null; price: number | null; stock: number | null };
+
+/** Reads the options list sent by the product form as JSON. */
+function parseVariants(raw: string): { list: VariantInput[] } | { error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw || "[]");
+  } catch {
+    return { error: "Couldn't read the options. Please try again." };
+  }
+  if (!Array.isArray(parsed)) return { error: "Couldn't read the options. Please try again." };
+  const list: VariantInput[] = [];
+  const seen = new Set<string>();
+  for (const v of parsed.slice(0, 60) as Record<string, unknown>[]) {
+    const name = String(v?.name ?? "").trim().slice(0, 60);
+    if (!name) continue; // empty rows are ignored
+    if (seen.has(name.toLowerCase())) return { error: `"${name}" is listed twice in the options.` };
+    seen.add(name.toLowerCase());
+    const swatch = String(v.swatch ?? "").trim();
+    const price = money(String(v.price ?? "").trim());
+    if (Number.isNaN(price)) return { error: `Check the price of "${name}".` };
+    const stock = parseStock(String(v.stock ?? "").trim());
+    if (Number.isNaN(stock)) return { error: `Stock for "${name}" must be a whole number, or empty.` };
+    const id = String(v.id ?? "");
+    list.push({ id: UUID.test(id) ? id : undefined, name, swatch: HEX.test(swatch) ? swatch.toLowerCase() : null, price, stock });
+  }
+  return { list };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Replace a product's options with the list from the form, then update the product's total stock. */
+async function saveVariants(productId: string, list: VariantInput[]): Promise<string | null> {
+  const { data: existing, error } = await db().from("product_variants").select("id").eq("product_id", productId);
+  if (error) return friendlyDbError(error.message);
+  const keep = new Set(list.flatMap((v) => (v.id ? [v.id] : [])));
+  const removed = (existing ?? []).map((v) => v.id as string).filter((vid) => !keep.has(vid));
+  if (removed.length) {
+    const { error: delErr } = await db().from("product_variants").delete().in("id", removed);
+    if (delErr) return friendlyDbError(delErr.message);
+  }
+  const rows = list.map((v, position) => ({ product_id: productId, name: v.name, swatch: v.swatch, price: v.price, stock: v.stock, position }));
+  const results = await Promise.all([
+    ...list.flatMap((v, i) => (v.id ? [db().from("product_variants").update(rows[i]).eq("id", v.id).eq("product_id", productId)] : [])),
+    ...(() => {
+      const fresh = rows.filter((_, i) => !list[i].id);
+      return fresh.length ? [db().from("product_variants").insert(fresh)] : [];
+    })(),
+  ]);
+  const failed = results.find((r) => r.error);
+  if (failed?.error) return friendlyDbError(failed.error.message);
+  if (list.length) {
+    const { error: syncErr } = await db().rpc("sync_product_stock", { p_id: productId });
+    if (syncErr) return friendlyDbError(syncErr.message);
+  }
+  return null;
+}
+
+/** Inline stock edit for one option, from the inventory page. */
+export async function updateVariantStock(variantId: string, stock: number | null): Promise<ActionState> {
+  return run(async () => {
+    const value = stock === null ? null : parseStock(String(stock));
+    if (Number.isNaN(value)) return fail("Stock must be a whole number.");
+    const { data, error } = await db().from("product_variants").update({ stock: value }).eq("id", variantId).select("product_id").single();
+    if (error) return fail(friendlyDbError(error.message));
+    const { error: syncErr } = await db().rpc("sync_product_stock", { p_id: data.product_id });
+    if (syncErr) return fail(friendlyDbError(syncErr.message));
+    updateTag(CATALOG_TAG);
+    return { ok: true, message: "Saved" };
   });
 }
 
@@ -240,7 +342,7 @@ export type SaleInput = {
   customer: string;
   payment: string;
   notes: string;
-  items: { productId: string; quantity: number; unitPrice: number }[];
+  items: { productId: string; variantId?: string | null; quantity: number; unitPrice: number }[];
 };
 
 /** Record a sale made off the site. Takes the units out of stock in the same step. */
@@ -253,6 +355,7 @@ export async function recordSale(input: SaleInput): Promise<ActionState> {
 
     const items = (input.items ?? []).slice(0, 100).map((i) => ({
       product_id: clean(i.productId, 64),
+      variant_id: clean(i.variantId, 64) || null,
       quantity: Number(i.quantity),
       unit_price: Math.round(Number(i.unitPrice) * 100) / 100,
     }));
@@ -289,6 +392,9 @@ export async function deleteSale(id: string): Promise<ActionState> {
 }
 
 function saleError(message: string) {
+  if (/variant_id/.test(message) && /could not find|does not exist|schema cache/i.test(message)) {
+    return "Options aren't set up in the database yet. Run supabase/migrations/004_variants.sql in the Supabase SQL Editor.";
+  }
   if (/record_sale|delete_sale/.test(message) && /could not find|does not exist|schema cache/i.test(message)) {
     return "Sales aren't set up in the database yet. Run supabase/migrations/003_inventory_sales.sql in the Supabase SQL Editor.";
   }
@@ -485,6 +591,12 @@ function friendlyDbError(message: string) {
   }
   if (/brands|'brand' column/.test(message) && /schema cache|does not exist/.test(message)) {
     return "Brands aren't set up in the database yet. Run supabase/migrations/002_brands.sql in the Supabase SQL Editor.";
+  }
+  if (/'images' column/.test(message) && /schema cache|does not exist/.test(message)) {
+    return "More photos aren't set up in the database yet. Run supabase/migrations/005_product_gallery.sql in the Supabase SQL Editor.";
+  }
+  if (/product_variants|variant_type|sync_product_stock/.test(message) && /schema cache|does not exist|could not find/i.test(message)) {
+    return "Options aren't set up in the database yet. Run supabase/migrations/004_variants.sql in the Supabase SQL Editor.";
   }
   if (/'stock' column/.test(message) && /schema cache|does not exist/.test(message)) {
     return "Inventory isn't set up in the database yet. Run supabase/migrations/003_inventory_sales.sql in the Supabase SQL Editor.";

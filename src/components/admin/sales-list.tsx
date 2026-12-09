@@ -3,15 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteSale } from "@/app/admin/actions";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, monthLabel } from "@/lib/format";
 import type { Sale } from "@/lib/types";
 import { inputClass } from "./ui";
-
-/** "2026-12" → "December 2026" */
-export function monthLabel(month: string) {
-  const [y, m] = month.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
-}
 
 function dayLabel(date: string) {
   const [y, m, d] = date.split("-").map(Number);
@@ -100,6 +94,7 @@ export function SalesTable({ sales }: { sales: Sale[] }) {
                     {s.items.map((i, n) => (
                       <li key={n}>
                         <span className="text-stone tabular-nums">{i.quantity} ×</span> {i.productName}
+                        {i.variantName && <span className="text-ink-soft"> ({i.variantName})</span>}
                         {i.brandName && <span className="text-xs text-stone"> · {i.brandName}</span>}
                       </li>
                     ))}

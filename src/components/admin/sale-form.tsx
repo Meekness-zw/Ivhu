@@ -9,10 +9,10 @@ import { Field, inputClass, Notice, Panel, SubmitButton } from "./ui";
 export const CHANNELS = ["In person", "WhatsApp", "Instagram", "Facebook", "Phone call", "Market or pop-up", "Other"];
 export const PAYMENTS = ["Cash", "Card", "Mobile money", "Bank transfer", "Other"];
 
-type Line = { key: number; productId: string; quantity: string; unitPrice: string };
+type Line = { key: number; productId: string; variantId: string; quantity: string; unitPrice: string };
 
 let nextKey = 1;
-const emptyLine = (): Line => ({ key: nextKey++, productId: "", quantity: "1", unitPrice: "" });
+const emptyLine = (): Line => ({ key: nextKey++, productId: "", variantId: "", quantity: "1", unitPrice: "" });
 
 /** Products grouped by brand for the picker, alphabetically. */
 function groupProducts(products: Product[]) {
@@ -40,10 +40,16 @@ export function SaleForm({ products, today }: { products: Product[]; today: stri
       all.map((l) => {
         if (l.key !== key) return l;
         const next = { ...l, ...patch };
-        // Picking a product fills in its current price (editable for discounts).
+        // Picking a product (or option) fills in its current price (editable for discounts).
         if (patch.productId !== undefined) {
           const p = byId.get(patch.productId);
+          next.variantId = "";
           next.unitPrice = p ? p.price.toFixed(2) : "";
+        }
+        if (patch.variantId) {
+          const p = byId.get(next.productId);
+          const v = p?.variants?.find((x) => x.id === patch.variantId);
+          next.unitPrice = (v?.price ?? p?.price ?? 0).toFixed(2);
         }
         return next;
       }),
@@ -61,7 +67,12 @@ export function SaleForm({ products, today }: { products: Product[]; today: stri
         payment: String(fd.get("payment") ?? ""),
         customer: String(fd.get("customer") ?? ""),
         notes: String(fd.get("notes") ?? ""),
-        items: filled.map((l) => ({ productId: l.productId, quantity: Number(l.quantity), unitPrice: Number(l.unitPrice) })),
+        items: filled.map((l) => ({
+          productId: l.productId,
+          variantId: l.variantId || null,
+          quantity: Number(l.quantity),
+          unitPrice: Number(l.unitPrice),
+        })),
       });
       // On success the action redirects to the sales list.
       setState(res);
@@ -75,8 +86,13 @@ export function SaleForm({ products, today }: { products: Product[]; today: stri
           <div className="space-y-3">
             {lines.map((l, i) => {
               const product = byId.get(l.productId);
+              const options = product?.variants ?? [];
+              const variant = options.find((v) => v.id === l.variantId);
+              // Stock of the chosen option, or of the product when it has no options.
+              const stock = options.length ? variant?.stock : product?.stock;
               const qty = Number(l.quantity) || 0;
-              const tooMany = product?.stock != null && qty > product.stock;
+              const tooMany = stock != null && qty > stock;
+              const needsOption = options.length > 0 && !variant;
               return (
                 <div key={l.key} className="rounded-2xl bg-cream/50 p-3 ring-1 ring-black/[0.04] sm:p-4">
                   <div className="grid gap-3 sm:grid-cols-[1fr_96px_128px_auto] sm:items-end">
@@ -131,13 +147,39 @@ export function SaleForm({ products, today }: { products: Product[]; today: stri
                       Remove
                     </button>
                   </div>
+                  {options.length > 0 && (
+                    <div className="mt-3">
+                      <p className="mb-1.5 px-1 text-sm">{product?.variantType || "Option"}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {options.map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            disabled={v.stock === 0}
+                            onClick={() => change(l.key, { variantId: v.id })}
+                            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm ring-1 transition disabled:opacity-40 ${
+                              l.variantId === v.id ? "bg-moss text-white ring-moss" : "bg-white ring-black/10 hover:ring-sage"
+                            }`}
+                          >
+                            {v.swatch && <span className="size-4 rounded-full ring-1 ring-black/10" style={{ background: v.swatch }} />}
+                            {v.name}
+                            <span className={`text-xs ${l.variantId === v.id ? "text-white/70" : "text-stone"}`}>
+                              {v.stock == null ? "" : v.stock === 0 ? "out" : `${v.stock} left`}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {product && (
-                    <p className={`mt-2 px-1 text-xs ${tooMany ? "text-[#8a3b22]" : "text-stone"}`}>
-                      {tooMany
-                        ? `Only ${product.stock} in stock. Lower the quantity or restock first.`
-                        : product.stock == null
-                          ? "Stock not counted yet, so it won't go down. Set a count on the Products page."
-                          : `${product.stock - qty} left after this sale.`}
+                    <p className={`mt-2 px-1 text-xs ${tooMany || needsOption ? "text-[#8a3b22]" : "text-stone"}`}>
+                      {needsOption
+                        ? `Choose the ${(product.variantType || "option").toLowerCase()} sold.`
+                        : tooMany
+                          ? `Only ${stock} in stock. Lower the quantity or restock first.`
+                          : stock == null
+                            ? "Stock not counted yet, so it won't go down. Set a count on the Inventory page."
+                            : `${stock - qty} left after this sale.`}
                       {qty > 0 && Number(l.unitPrice) >= 0 && (
                         <span className="float-right text-ink-soft tabular-nums">{formatPrice(qty * (Number(l.unitPrice) || 0))}</span>
                       )}

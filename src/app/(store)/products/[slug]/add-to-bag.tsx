@@ -4,7 +4,19 @@ import { useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { ArrowRight, Minus, Plus } from "@/components/icons";
 
-export function AddToBag({ slug, inStock }: { slug: string; inStock: boolean }) {
+export function AddToBag({
+  slug,
+  inStock,
+  variant,
+  needsOption,
+}: {
+  slug: string;
+  inStock: boolean;
+  /** The chosen option id, for products with options. */
+  variant?: string;
+  /** Set while an option still has to be picked: shown on the disabled button. */
+  needsOption?: string;
+}) {
   const { add } = useCart();
   const [qty, setQty] = useState(1);
 
@@ -37,12 +49,13 @@ export function AddToBag({ slug, inStock }: { slug: string; inStock: boolean }) 
       </div>
       <button
         onClick={() => {
-          add(slug, qty);
+          add(slug, qty, variant);
           setQty(1);
         }}
-        className="group flex h-14 flex-1 items-center justify-between rounded-full bg-ink pr-2 pl-7 text-white transition duration-300 hover:bg-moss"
+        disabled={!!needsOption}
+        className="group flex h-14 flex-1 items-center justify-between rounded-full bg-ink pr-2 pl-7 text-white transition duration-300 hover:bg-moss disabled:bg-ink/40"
       >
-        Add to bag
+        {needsOption ?? "Add to bag"}
         <span className="grid size-10 place-items-center rounded-full bg-white text-ink transition group-hover:translate-x-0.5">
           <ArrowRight />
         </span>

@@ -8,6 +8,8 @@ import { CartProvider } from "@/components/cart-provider";
 import { slugify } from "@/lib/format";
 import type { Brand, Category, Product, ProductShape, ProductVisualStyle } from "@/lib/types";
 import { ImageUpload } from "./image-upload";
+import { VariantsEditor } from "./variants-editor";
+import { GalleryUpload } from "./gallery-upload";
 import { Field, inputClass, Notice, Panel, SubmitButton, Toggle } from "./ui";
 
 const SHAPES: { value: ProductShape; label: string }[] = [
@@ -34,9 +36,13 @@ type Props = {
   nextPosition: number;
   /** True once the inventory database update has been run: shows the stock count. */
   inventory: boolean;
+  /** True once the variants database update has been run: shows the options editor. */
+  variantsReady: boolean;
+  /** True once the photo gallery database update has been run: shows "More photos". */
+  galleryReady: boolean;
 };
 
-export function ProductForm({ product, categories, brands, nextPosition, inventory }: Props) {
+export function ProductForm({ product, categories, brands, nextPosition, inventory, variantsReady, galleryReady }: Props) {
   const [state, action, pending] = useActionState(saveProduct, null);
 
   // Live values used for the preview card.
@@ -48,10 +54,14 @@ export function ProductForm({ product, categories, brands, nextPosition, invento
   const [compareAt, setCompareAt] = useState(product?.compareAt ? product.compareAt.toFixed(2) : "");
   const [size, setSize] = useState(product?.size ?? "");
   const [image, setImage] = useState<string | null>(product?.image ?? null);
+  const [images, setImages] = useState<string[]>(product?.images ?? []);
   const [visual, setVisual] = useState<ProductVisualStyle>(product?.visual ?? DEFAULT_VISUAL);
   const [inStock, setInStock] = useState(product?.inStock ?? true);
   const [stock, setStock] = useState(product?.stock == null ? "" : String(product.stock));
   const stockCount = stock === "" ? null : Number(stock);
+  // With options, the product's stock is the total of its options.
+  const [optionCount, setOptionCount] = useState(product?.variants?.length ?? 0);
+  const [optionStock, setOptionStock] = useState<number | null>(product?.variants?.length ? (product.stock ?? null) : null);
   const [isNew, setIsNew] = useState(product?.isNew ?? !product);
 
   const preview: Product = {
@@ -65,7 +75,7 @@ export function ProductForm({ product, categories, brands, nextPosition, invento
     price: Number(price) || 0,
     compareAt: Number(compareAt) > Number(price) ? Number(compareAt) : null,
     isNew,
-    inStock: inventory ? stockCount === null || stockCount > 0 : inStock,
+    inStock: inventory ? (optionCount ? optionStock === null || optionStock > 0 : stockCount === null || stockCount > 0) : inStock,
     published: true,
     description: "",
     keyIngredients: [],
@@ -165,6 +175,18 @@ export function ProductForm({ product, categories, brands, nextPosition, invento
           </div>
         </Panel>
 
+        {variantsReady && (
+          <VariantsEditor
+            type={product?.variantType ?? ""}
+            variants={product?.variants ?? []}
+            basePrice={price}
+            onCountChange={(count, total) => {
+              setOptionCount(count);
+              setOptionStock(total);
+            }}
+          />
+        )}
+
         <Panel title="Product page content">
           <div className="space-y-4">
             <Field label="Description">
@@ -226,36 +248,60 @@ export function ProductForm({ product, categories, brands, nextPosition, invento
       </div>
 
       <div className="space-y-3 xl:sticky xl:top-5 xl:self-start">
-        <Panel title="Photo">
+        <Panel title={galleryReady ? "Photos" : "Photo"}>
           <ImageUpload
             name="image"
             value={image}
             onChange={setImage}
             folder="products"
-            label=""
+            label={galleryReady ? "Main photo" : ""}
             emptyHint="Portrait photos (4:5) look best"
           />
+          {galleryReady && (
+            <div className="mt-5">
+              <p className="mb-2 text-sm">More photos</p>
+              <GalleryUpload
+                value={images}
+                onChange={setImages}
+                onMakeMain={(url) => {
+                  // Swap: the chosen photo becomes main, the old main takes its place.
+                  setImages(images.flatMap((u) => (u === url ? (image ? [image] : []) : [u])));
+                  setImage(url);
+                }}
+              />
+            </div>
+          )}
         </Panel>
 
         {inventory && (
           <Panel title="Inventory">
-            <Field
-              label="Units in stock"
-              hint={
-                stockCount === 0
-                  ? "At 0 the product is hidden from the store until you restock it."
-                  : "Goes down automatically when you record a sale. Leave empty if you haven't counted yet."
-              }
-            >
-              <input
-                name="stock"
-                inputMode="numeric"
-                value={stock}
-                placeholder="Not counted yet"
-                onChange={(e) => setStock(e.target.value.replace(/[^0-9]/g, ""))}
-                className={`${inputClass} tabular-nums`}
-              />
-            </Field>
+            {optionCount > 0 ? (
+              <div>
+                <p className="text-sm">Units in stock</p>
+                <p className="mt-1 font-serif text-4xl tabular-nums">{optionStock ?? "–"}</p>
+                <p className="mt-1.5 text-xs text-stone">
+                  Total of the {optionCount} options. Set each option&apos;s stock in the Options section.
+                </p>
+              </div>
+            ) : (
+              <Field
+                label="Units in stock"
+                hint={
+                  stockCount === 0
+                    ? "At 0 the product is hidden from the store until you restock it."
+                    : "Goes down automatically when you record a sale. Leave empty if you haven't counted yet."
+                }
+              >
+                <input
+                  name="stock"
+                  inputMode="numeric"
+                  value={stock}
+                  placeholder="Not counted yet"
+                  onChange={(e) => setStock(e.target.value.replace(/[^0-9]/g, ""))}
+                  className={`${inputClass} tabular-nums`}
+                />
+              </Field>
+            )}
           </Panel>
         )}
 

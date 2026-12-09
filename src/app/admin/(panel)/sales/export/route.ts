@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const sales = await fetchSales(month || undefined);
   if (!sales) return new Response("Sales aren't set up in the database yet.", { status: 400 });
 
-  const header = ["Date", "Sale ref", "Customer", "Sold through", "Payment", "Brand", "Product", "Quantity", "Price each", "Line total", "Notes"];
+  const header = ["Date", "Sale ref", "Customer", "Sold through", "Payment", "Brand", "Product", "Option", "Quantity", "Price each", "Line total", "Notes"];
   const rows = sales
     .slice()
     .reverse() // oldest first reads naturally in a spreadsheet
@@ -28,6 +28,7 @@ export async function GET(request: Request) {
         s.payment,
         i.brandName,
         i.productName,
+        i.variantName,
         String(i.quantity),
         i.unitPrice.toFixed(2),
         (i.unitPrice * i.quantity).toFixed(2),
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
     );
   const total = sales.reduce((n, s) => n + s.total, 0);
   const units = sales.reduce((n, s) => n + s.items.reduce((m, i) => m + i.quantity, 0), 0);
-  rows.push([], ["Total", `${sales.length} sales`, "", "", "", "", "", String(units), "", total.toFixed(2), ""]);
+  rows.push([], ["Total", `${sales.length} sales`, "", "", "", "", "", "", String(units), "", total.toFixed(2), ""]);
 
   // BOM so Excel reads the file as UTF-8.
   const csv = "﻿" + [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");

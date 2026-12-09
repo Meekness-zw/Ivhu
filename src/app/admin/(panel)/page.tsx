@@ -63,8 +63,8 @@ async function Dashboard() {
 
   const stats = [
     { label: "In the store", value: live.filter((p) => p.inStock).length, href: "/admin/products" },
-    { label: "Out of stock", value: soldOut.length, href: "/admin/products" },
-    { label: `Running low (${LOW_STOCK} or fewer)`, value: low.length, href: "/admin/products" },
+    { label: "Out of stock", value: soldOut.length, href: "/admin/inventory" },
+    { label: `Running low (${LOW_STOCK} or fewer)`, value: low.length, href: "/admin/inventory" },
     { label: "Sales this month", value: sales ? formatPrice(revenue) : "–", href: "/admin/sales" },
   ];
 
@@ -120,7 +120,8 @@ async function Dashboard() {
         <Panel title="Quick links">
           <div className="grid gap-2 sm:grid-cols-2">
             <QuickLink href="/admin/sales/new" title="Record a sale" text="Sold in person or on social media" />
-            <QuickLink href="/admin/products" title="Restock & reprice" text="Edit stock and prices inline" />
+            <QuickLink href="/admin/inventory" title="Inventory" text="Stock for every product and option" />
+            <QuickLink href="/admin/products" title="Reprice products" text="Edit prices inline or in bulk" />
             <QuickLink href="/admin/homepage" title="Homepage images" text={`${content.hero.slides.length} hero slides`} />
             <QuickLink href="/admin/brands" title="Brands" text={brands ? `${brands.length} brands` : "Needs a quick database update"} />
             <QuickLink href="/admin/categories" title="Product types" text={`${categories.length} types`} />

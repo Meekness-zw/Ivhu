@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
 import { fetchSaleMonths, fetchSales, monthRange } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, monthLabel } from "@/lib/format";
 import { PageHeader } from "@/components/admin/ui";
 import { InventoryMigrationNotice, SetupNotice } from "@/components/admin/setup-notice";
 import { AdminSkeleton } from "@/components/admin/skeleton";
-import { monthLabel, SalesTable, SalesToolbar } from "@/components/admin/sales-list";
+import { SalesTable, SalesToolbar } from "@/components/admin/sales-list";
 
 export const metadata: Metadata = { title: "Sales" };
 

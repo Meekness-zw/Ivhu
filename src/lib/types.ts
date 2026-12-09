@@ -34,6 +34,10 @@ export type Product = {
    * undefined = the inventory database update hasn't been run.
    */
   stock?: number | null;
+  /** What the options are called: "Size", "Colour", "Scent"... "" = no options. */
+  variantType?: string;
+  /** Options shoppers choose from, each with its own stock and optional price. */
+  variants?: Variant[];
   description: string;
   keyIngredients: string[];
   howToUse: string;
@@ -41,6 +45,8 @@ export type Product = {
   visual: ProductVisualStyle;
   /** Photo URL (uploaded in the admin panel). Takes priority over the illustration. */
   image?: string | null;
+  /** More photos, shown after the main one on the product page. */
+  images?: string[];
   position: number;
 };
 
@@ -90,10 +96,25 @@ export type Catalog = {
   brands: Brand[];
 };
 
+/** One option of a product: a size, colour, scent... */
+export type Variant = {
+  id: string;
+  name: string;
+  /** Hex colour shown as a circle (colours and shades). */
+  swatch?: string | null;
+  /** null = same price as the product. */
+  price?: number | null;
+  /** null = not counted yet. */
+  stock?: number | null;
+  position: number;
+};
+
 /** One product line in a recorded sale. Name and brand are copied at the time of sale. */
 export type SaleItem = {
   productId: string | null;
   productName: string;
+  /** The option sold, e.g. "Rose" or "50ML". "" when the product has no options. */
+  variantName: string;
   brandName: string;
   unitPrice: number;
   quantity: number;

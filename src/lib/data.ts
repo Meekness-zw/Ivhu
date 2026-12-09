@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, isSupabaseConfigured } from "./supabase";
 import { defaultContent, seedBrands, seedCategories, seedProducts } from "./products";
-import type { Brand, Catalog, Category, Product, Sale, SiteContent } from "./types";
+import type { Brand, Catalog, Category, Product, Sale, SiteContent, Variant } from "./types";
 
 export const CATALOG_TAG = "catalog";
 export const CONTENT_TAG = "content";
@@ -26,13 +26,31 @@ type ProductRow = {
   in_stock: boolean;
   /** Missing until supabase/migrations/003_inventory_sales.sql has been run. */
   stock?: number | null;
+  /** Missing until supabase/migrations/004_variants.sql has been run. */
+  variant_type?: string;
+  product_variants?: VariantRow[];
   description: string;
   key_ingredients: string[];
   how_to_use: string;
   image_url: string | null;
+  /** Missing until supabase/migrations/005_product_gallery.sql has been run. */
+  images?: string[] | null;
   visual: Product["visual"];
   position: number;
 };
+
+type VariantRow = {
+  id: string;
+  name: string;
+  swatch: string | null;
+  price: number | string | null;
+  stock: number | null;
+  position: number;
+};
+
+function rowToVariant(r: VariantRow): Variant {
+  return { id: r.id, name: r.name, swatch: r.swatch, price: r.price === null ? null : Number(r.price), stock: r.stock, position: r.position };
+}
 
 /** Brands and product types share the same columns. */
 type CategoryRow = {
@@ -59,10 +77,13 @@ export function rowToProduct(r: ProductRow): Product {
     published: r.published,
     inStock: r.in_stock,
     stock: r.stock,
+    variantType: r.variant_type ?? "",
+    variants: (r.product_variants ?? []).map(rowToVariant).sort((a, b) => a.position - b.position),
     description: r.description,
     keyIngredients: r.key_ingredients ?? [],
     howToUse: r.how_to_use,
     image: r.image_url,
+    images: r.images ?? [],
     visual: r.visual,
     position: r.position,
   };
@@ -106,20 +127,42 @@ export function isMissingTable(error: { code?: string; message?: string } | null
 
 /* ---------- uncached reads (admin) ---------- */
 
+/** True when Supabase can't find the variants table yet (run the 004 migration). */
+function isMissingVariants(error: { code?: string; message?: string } | null) {
+  return !!error && (error.code === "PGRST200" || isMissingTable(error) || /product_variants/.test(error.message ?? ""));
+}
+
 export async function fetchAllProducts(): Promise<Product[]> {
-  const { data, error } = await db()
-    .from("products")
-    .select("*")
-    .order("position", { ascending: true })
-    .order("created_at", { ascending: true });
+  const query = (select: string) =>
+    db().from("products").select(select).order("position", { ascending: true }).order("created_at", { ascending: true });
+  let { data, error } = await query("*, product_variants(*)");
+  if (isMissingVariants(error)) ({ data, error } = await query("*"));
   if (error) throw new Error(`Could not load products: ${error.message}`);
-  return (data as ProductRow[]).map(rowToProduct);
+  return (data as unknown as ProductRow[]).map(rowToProduct);
 }
 
 export async function fetchProductById(id: string): Promise<Product | null> {
-  const { data, error } = await db().from("products").select("*").eq("id", id).maybeSingle();
+  const query = (select: string) => db().from("products").select(select).eq("id", id).maybeSingle();
+  let { data, error } = await query("*, product_variants(*)");
+  if (isMissingVariants(error)) ({ data, error } = await query("*"));
   if (error) throw new Error(`Could not load product: ${error.message}`);
-  return data ? rowToProduct(data as ProductRow) : null;
+  return data ? rowToProduct(data as unknown as ProductRow) : null;
+}
+
+/** True when the photo gallery update (migration 005) has been run. */
+export async function hasGallery(): Promise<boolean> {
+  const { error } = await db().from("products").select("images").limit(1);
+  if (error && (error.code === "42703" || /images/.test(error.message))) return false;
+  if (error) throw new Error(`Could not check product photos: ${error.message}`);
+  return true;
+}
+
+/** True when the variants update (migration 004) has been run. */
+export async function hasVariants(): Promise<boolean> {
+  const { error } = await db().from("product_variants").select("id").limit(1);
+  if (isMissingTable(error)) return false;
+  if (error) throw new Error(`Could not check variants: ${error.message}`);
+  return true;
 }
 
 export async function fetchCategories(): Promise<Category[]> {
@@ -153,7 +196,14 @@ type SaleRow = {
   payment: string;
   notes: string;
   total: number | string;
-  sale_items: { product_id: string | null; product_name: string; brand_name: string; unit_price: number | string; quantity: number }[];
+  sale_items: {
+    product_id: string | null;
+    product_name: string;
+    variant_name?: string;
+    brand_name: string;
+    unit_price: number | string;
+    quantity: number;
+  }[];
 };
 
 /**
@@ -182,6 +232,7 @@ export async function fetchSales(month?: string): Promise<Sale[] | null> {
     items: r.sale_items.map((i) => ({
       productId: i.product_id,
       productName: i.product_name,
+      variantName: i.variant_name ?? "",
       brandName: i.brand_name,
       unitPrice: Number(i.unit_price),
       quantity: i.quantity,
@@ -231,7 +282,11 @@ export async function getCatalog(): Promise<Catalog> {
   }
   const [all, categories, brands] = await Promise.all([fetchAllProducts(), fetchCategories(), fetchBrands()]);
   // Out-of-stock products are hidden from the store until they're restocked.
-  const products = withBrandNames(all.filter((p) => p.published && p.inStock), brands ?? []);
+  const products = withBrandNames(all.filter((p) => p.published && p.inStock), brands ?? []).map((p) => ({
+    ...p,
+    // Sold-out options are hidden too.
+    variants: (p.variants ?? []).filter((v) => v.stock == null || v.stock > 0),
+  }));
   return { products, categories, brands: brands ?? [] };
 }
 

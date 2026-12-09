@@ -6,18 +6,10 @@ import { BrandValues } from "@/components/brand-values";
 import { reveal } from "@/lib/reveal";
 import { ProductVisual } from "@/components/product-visual";
 import { ArrowUpRight } from "@/components/icons";
-import { LaurelCheckIcon, SkinTonesIcon, SprigIcon } from "@/components/botanical-icons";
 import Image from "next/image";
 import { formatPrice } from "@/lib/format";
 import { getCatalog, getContent } from "@/lib/data";
 import type { ResolvedSlide } from "@/components/hero";
-
-const ingredients = [
-  { name: "Marula", note: "Antioxidant-rich oil that softens and restores glow." },
-  { name: "Baobab", note: "Omega-loaded seed oil for a stronger, calmer barrier." },
-  { name: "Rooibos", note: "Soothing antioxidants that tame redness and stress." },
-  { name: "Shea", note: "Unrefined butter that seals in long-lasting moisture." },
-];
 
 const reviews = [
   {
@@ -193,68 +185,6 @@ export default async function Home() {
               </Link>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Story */}
-      <section id="story" className="scroll-mt-24 px-3 pt-24 sm:px-5 sm:pt-32">
-        <div className="mx-auto grid max-w-[1400px] gap-3 lg:grid-cols-[1.1fr_1fr]">
-          <div data-reveal className="relative flex flex-col justify-between overflow-hidden rounded-[36px] bg-cream p-8 sm:p-12">
-            <div aria-hidden className="animate-drift pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-white/60 blur-3xl" />
-            <p className="relative text-sm text-ink-soft">/ Our story</p>
-            <div className="relative mt-16">
-              <h2 className="text-4xl leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-                <span className="font-serif text-moss italic">ivhu</span> means earth.
-                <br />
-                That&apos;s where good skin begins.
-              </h2>
-              <p className="mt-6 max-w-lg text-ink-soft">
-                We blend time-honoured African botanicals with modern skin science to create gentle, effective care
-                for every tone and texture. Short ingredient lists, honest sourcing, no harsh extras.
-              </p>
-            </div>
-            <dl className="relative mt-12 grid grid-cols-3 gap-4 border-t border-ink/10 pt-6">
-              {[
-                ["98%", "naturally derived"],
-                ["0", "parabens or sulphates"],
-                ["100%", "cruelty-free"],
-              ].map(([value, label]) => (
-                <div key={label}>
-                  <dt className="font-serif text-4xl text-moss sm:text-5xl">{value}</dt>
-                  <dd className="mt-1 text-xs text-ink-soft sm:text-sm">{label}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div id="ingredients" {...reveal(1, 150)} className="scroll-mt-24 rounded-[36px] bg-white p-8 sm:p-12">
-            <p className="text-sm text-stone">/ Hero ingredients</p>
-            <ul className="mt-8 divide-y divide-black/5">
-              {ingredients.map((ing, i) => (
-                <li key={ing.name} className="group flex items-start gap-5 py-5 transition-transform duration-500 ease-out hover:translate-x-1.5">
-                  <span className="mt-2 text-xs text-stone tabular-nums">0{i + 1}</span>
-                  <div className="flex-1">
-                    <p className="text-3xl tracking-tight transition group-hover:font-serif group-hover:italic">
-                      {ing.name}
-                    </p>
-                    <p className="mt-1 text-sm text-ink-soft">{ing.note}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-ink-soft">
-              {[
-                { icon: SprigIcon, label: "Plant powered" },
-                { icon: LaurelCheckIcon, label: "Dermatologist tested" },
-                { icon: SkinTonesIcon, label: "All skin tones" },
-              ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-2 rounded-2xl px-2 py-4 text-moss ring-1 ring-sage/30 transition duration-500 hover:-translate-y-1 hover:bg-mist/60 hover:ring-sage">
-                  <Icon width={32} height={32} />
-                  {label}
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>

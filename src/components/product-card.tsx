@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "./cart-provider";
 import { ProductVisual } from "./product-visual";
 import { reveal } from "@/lib/reveal";
 import { ArrowRight, Bag } from "./icons";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, plural } from "@/lib/format";
 import type { Product } from "@/lib/types";
 
 type Props = {
@@ -18,7 +19,12 @@ type Props = {
 
 export function ProductCard({ product, className = "", index, columns = 4 }: Props) {
   const { add } = useCart();
+  const router = useRouter();
   const href = `/products/${product.slug}`;
+  const options = product.variants ?? [];
+  const swatches = options.filter((v) => v.swatch);
+  const prices = options.map((v) => v.price ?? product.price);
+  const from = prices.length > 1 && Math.min(...prices) !== Math.max(...prices);
 
   return (
     <article
@@ -45,7 +51,8 @@ export function ProductCard({ product, className = "", index, columns = 4 }: Pro
         )}
 
         <button
-          onClick={() => add(product.slug)}
+          // With options (size, colour...) the shopper chooses on the product page first.
+          onClick={() => (options.length ? router.push(href) : add(product.slug))}
           disabled={!product.inStock}
           className="absolute top-3 right-3 disabled:pointer-events-none disabled:opacity-40 grid size-11 place-items-center rounded-full bg-white text-ink shadow-sm transition duration-300 hover:scale-110 hover:rotate-[-8deg] hover:bg-moss hover:text-white active:scale-95"
           aria-label={`Add ${product.name} to bag`}
@@ -64,7 +71,8 @@ export function ProductCard({ product, className = "", index, columns = 4 }: Pro
             </span>
           </Link>
           <span className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm text-white tabular-nums">
-            {formatPrice(product.price)}
+            {from && <span className="text-white/60">From</span>}
+            {formatPrice(from ? Math.min(...prices) : product.price)}
             {product.compareAt && (
               <span className="hidden text-xs text-white/50 line-through @[19rem]:inline">
                 {formatPrice(product.compareAt)}
@@ -82,7 +90,20 @@ export function ProductCard({ product, className = "", index, columns = 4 }: Pro
           <h3 className="truncate text-lg leading-snug tracking-tight">{product.name}</h3>
           <p className="truncate text-sm text-stone">{product.subtitle}</p>
         </div>
-        <span className="mt-1 shrink-0 border-b border-ink text-xs font-medium">{product.size}</span>
+        {swatches.length > 0 ? (
+          <span className="mt-1.5 flex shrink-0 items-center gap-1" aria-label={`${swatches.length} colours`}>
+            {swatches.slice(0, 4).map((v) => (
+              <span key={v.id} title={v.name} className="size-3.5 rounded-full ring-1 ring-black/10" style={{ background: v.swatch ?? undefined }} />
+            ))}
+            {swatches.length > 4 && <span className="text-[11px] text-stone">+{swatches.length - 4}</span>}
+          </span>
+        ) : options.length > 1 ? (
+          <span className="mt-1 shrink-0 border-b border-ink text-xs font-medium">
+            {options.length} {plural(product.variantType || "option")}
+          </span>
+        ) : (
+          <span className="mt-1 shrink-0 border-b border-ink text-xs font-medium">{options[0]?.name ?? product.size}</span>
+        )}
       </Link>
     </article>
   );

@@ -94,8 +94,8 @@ export function CartDrawer() {
             </div>
           ) : (
             <ul className="divide-y divide-black/5">
-              {items.map(({ product, qty }) => (
-                <li key={product.slug} className="flex gap-4 py-4">
+              {items.map(({ key, product, option, price, qty }) => (
+                <li key={key} className="flex gap-4 py-4">
                   <Link href={`/products/${product.slug}`} onClick={closeCart} className="shrink-0">
                     <ProductVisual product={product} className="size-24 rounded-2xl" sizes="96px" />
                   </Link>
@@ -109,16 +109,23 @@ export function CartDrawer() {
                         >
                           {product.name}
                         </Link>
-                        <p className="mt-0.5 text-xs text-stone">
-                          {product.subtitle} · {product.size}
+                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-stone">
+                          {option ? (
+                            <>
+                              {option.swatch && <span className="size-3 rounded-full ring-1 ring-black/10" style={{ background: option.swatch }} />}
+                              {option.name}
+                            </>
+                          ) : (
+                            [product.subtitle, product.size].filter(Boolean).join(" · ")
+                          )}
                         </p>
                       </div>
-                      <p className="text-sm">{formatPrice(product.price * qty)}</p>
+                      <p className="text-sm">{formatPrice(price * qty)}</p>
                     </div>
                     <div className="mt-auto flex items-center justify-between">
                       <div className="flex items-center rounded-full ring-1 ring-black/10">
                         <button
-                          onClick={() => setQty(product.slug, qty - 1)}
+                          onClick={() => setQty(key, qty - 1)}
                           className="grid size-8 place-items-center rounded-full hover:bg-cream"
                           aria-label={`Decrease ${product.name}`}
                         >
@@ -126,7 +133,7 @@ export function CartDrawer() {
                         </button>
                         <span className="w-6 text-center text-sm tabular-nums">{qty}</span>
                         <button
-                          onClick={() => setQty(product.slug, qty + 1)}
+                          onClick={() => setQty(key, qty + 1)}
                           className="grid size-8 place-items-center rounded-full hover:bg-cream"
                           aria-label={`Increase ${product.name}`}
                         >
@@ -134,7 +141,7 @@ export function CartDrawer() {
                         </button>
                       </div>
                       <button
-                        onClick={() => remove(product.slug)}
+                        onClick={() => remove(key)}
                         className="text-xs text-stone underline-offset-4 hover:text-ink hover:underline"
                       >
                         Remove

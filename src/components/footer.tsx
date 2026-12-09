@@ -43,7 +43,6 @@ export function Footer({ categories, brands }: { categories: Category[]; brands:
           {/* Small link lists side by side */}
           <div className="grid grid-cols-2 gap-8 sm:max-w-sm lg:gap-12">
             <FooterCol title="ivhu">
-              <FooterLink href="/#story">Our story</FooterLink>
               <FooterLink href="/#ingredients">Ingredients</FooterLink>
               <FooterLink href="/#best-sellers">Best sellers</FooterLink>
             </FooterCol>

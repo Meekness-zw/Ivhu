@@ -175,7 +175,18 @@ export function ProductsTable({
                   </td>
                   {inventory && (
                     <td className="px-4 py-3">
-                      <StockInput product={p} onSave={(stock) => update(p, { stock })} />
+                      {p.variants?.length ? (
+                        <Link
+                          href="/admin/inventory"
+                          className="inline-flex items-center gap-2 rounded-xl bg-cream/70 px-3 py-2 text-sm ring-1 ring-black/5 hover:bg-mist"
+                          title="Set stock for each option on the Inventory page"
+                        >
+                          <span className="tabular-nums">{p.stock ?? "–"}</span>
+                          <span className="text-xs text-stone">{p.variants.length} options</span>
+                        </Link>
+                      ) : (
+                        <StockInput product={p} onSave={(stock) => update(p, { stock })} />
+                      )}
                     </td>
                   )}
                   <td className={toggleCell}>
