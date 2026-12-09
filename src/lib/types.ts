@@ -27,7 +27,13 @@ export type Product = {
   bestSeller?: boolean;
   isNew?: boolean;
   published: boolean;
+  /** Kept in step with stock: false hides the product from the store. */
   inStock: boolean;
+  /**
+   * Units on hand. null = not counted yet (follows inStock).
+   * undefined = the inventory database update hasn't been run.
+   */
+  stock?: number | null;
   description: string;
   keyIngredients: string[];
   howToUse: string;
@@ -82,4 +88,26 @@ export type Catalog = {
   /** Product types (cleansers, serums...). */
   categories: Category[];
   brands: Brand[];
+};
+
+/** One product line in a recorded sale. Name and brand are copied at the time of sale. */
+export type SaleItem = {
+  productId: string | null;
+  productName: string;
+  brandName: string;
+  unitPrice: number;
+  quantity: number;
+};
+
+/** A sale the admin recorded (in person, WhatsApp, Instagram...). */
+export type Sale = {
+  id: string;
+  /** YYYY-MM-DD */
+  soldOn: string;
+  channel: string;
+  customer: string;
+  payment: string;
+  notes: string;
+  total: number;
+  items: SaleItem[];
 };

@@ -110,8 +110,8 @@ export function Toggle({
           onChange={(e) => onChange?.(e.target.checked)}
           className="peer sr-only"
         />
-        <span className="h-6 w-10 rounded-full bg-sand transition peer-checked:bg-moss peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50" />
-        <span className="absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4" />
+        <span className="h-6 w-11 rounded-full bg-sand transition peer-checked:bg-moss peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50" />
+        <span className="absolute top-[5px] left-[5px] size-3.5 rounded-full bg-white shadow-sm transition peer-checked:translate-x-5" />
       </span>
       <span className={hideLabel ? "sr-only" : ""}>{label}</span>
     </label>

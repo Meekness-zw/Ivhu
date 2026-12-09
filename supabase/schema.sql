@@ -1,5 +1,6 @@
 -- ivhu store schema
 -- Run this once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
+-- Then run each file in supabase/migrations/ in order (002, 003...).
 
 -- Brands (the main shop filter) -------------------------------------------
 create table if not exists public.brands (

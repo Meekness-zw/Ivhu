@@ -27,9 +27,16 @@ const DEFAULT_VISUAL: ProductVisualStyle = {
 };
 
 /** brands is null until the brands migration has been run; the field is hidden then. */
-type Props = { product: Product | null; categories: Category[]; brands: Brand[] | null; nextPosition: number };
+type Props = {
+  product: Product | null;
+  categories: Category[];
+  brands: Brand[] | null;
+  nextPosition: number;
+  /** True once the inventory database update has been run: shows the stock count. */
+  inventory: boolean;
+};
 
-export function ProductForm({ product, categories, brands, nextPosition }: Props) {
+export function ProductForm({ product, categories, brands, nextPosition, inventory }: Props) {
   const [state, action, pending] = useActionState(saveProduct, null);
 
   // Live values used for the preview card.
@@ -43,6 +50,8 @@ export function ProductForm({ product, categories, brands, nextPosition }: Props
   const [image, setImage] = useState<string | null>(product?.image ?? null);
   const [visual, setVisual] = useState<ProductVisualStyle>(product?.visual ?? DEFAULT_VISUAL);
   const [inStock, setInStock] = useState(product?.inStock ?? true);
+  const [stock, setStock] = useState(product?.stock == null ? "" : String(product.stock));
+  const stockCount = stock === "" ? null : Number(stock);
   const [isNew, setIsNew] = useState(product?.isNew ?? !product);
 
   const preview: Product = {
@@ -56,7 +65,7 @@ export function ProductForm({ product, categories, brands, nextPosition }: Props
     price: Number(price) || 0,
     compareAt: Number(compareAt) > Number(price) ? Number(compareAt) : null,
     isNew,
-    inStock,
+    inStock: inventory ? stockCount === null || stockCount > 0 : inStock,
     published: true,
     description: "",
     keyIngredients: [],
@@ -228,10 +237,32 @@ export function ProductForm({ product, categories, brands, nextPosition }: Props
           />
         </Panel>
 
+        {inventory && (
+          <Panel title="Inventory">
+            <Field
+              label="Units in stock"
+              hint={
+                stockCount === 0
+                  ? "At 0 the product is hidden from the store until you restock it."
+                  : "Goes down automatically when you record a sale. Leave empty if you haven't counted yet."
+              }
+            >
+              <input
+                name="stock"
+                inputMode="numeric"
+                value={stock}
+                placeholder="Not counted yet"
+                onChange={(e) => setStock(e.target.value.replace(/[^0-9]/g, ""))}
+                className={`${inputClass} tabular-nums`}
+              />
+            </Field>
+          </Panel>
+        )}
+
         <Panel title="Visibility">
           <div className="flex flex-col gap-3">
             <Toggle name="published" label="Show in store" defaultChecked={product?.published ?? true} />
-            <Toggle name="inStock" label="In stock" checked={inStock} onChange={setInStock} />
+            {!inventory && <Toggle name="inStock" label="In stock" checked={inStock} onChange={setInStock} />}
             <Toggle name="bestSeller" label="Best seller" defaultChecked={product?.bestSeller ?? false} />
             <Toggle name="isNew" label="Mark as new" checked={isNew} onChange={setIsNew} />
           </div>

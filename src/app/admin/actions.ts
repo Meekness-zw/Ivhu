@@ -123,9 +123,16 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
       position: Number(str(fd, "position")) || 0,
     };
 
-    // The form only sends a brand once the brands table exists (migration 002).
+    // The form only sends a brand once the brands table exists (migration 002),
+    // and a stock count once inventory is set up (migration 003).
     const { brand, ...rest } = productToRow(product);
-    const row = { ...rest, ...(fd.has("brand") ? { brand } : {}), updated_at: new Date().toISOString() };
+    const row: Record<string, unknown> = { ...rest, ...(fd.has("brand") ? { brand } : {}), updated_at: new Date().toISOString() };
+    if (fd.has("stock")) {
+      const stock = parseStock(str(fd, "stock"));
+      if (Number.isNaN(stock)) return fail("Enter the units in stock as a whole number, or leave it empty.");
+      row.stock = stock;
+      row.in_stock = stock === null ? true : stock > 0;
+    }
 
     if (id) {
       const { data: before } = await db().from("products").select("slug").eq("id", id).maybeSingle();
@@ -152,7 +159,14 @@ export async function deleteProduct(id: string): Promise<ActionState> {
   });
 }
 
-type QuickPatch = Partial<Pick<Product, "price" | "published" | "inStock" | "bestSeller" | "isNew" | "brand">>;
+type QuickPatch = Partial<Pick<Product, "price" | "published" | "inStock" | "bestSeller" | "isNew" | "brand" | "stock">>;
+
+/** "" = not counted (null), a whole number >= 0, or NaN when invalid. */
+function parseStock(raw: string): number | null {
+  if (raw === "") return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= 1_000_000 ? n : NaN;
+}
 
 /** Inline edits from the products table (reprice, toggles). */
 export async function updateProductQuick(id: string, patch: QuickPatch): Promise<ActionState> {
@@ -168,6 +182,13 @@ export async function updateProductQuick(id: string, patch: QuickPatch): Promise
     if (patch.bestSeller !== undefined) row.best_seller = !!patch.bestSeller;
     if (patch.isNew !== undefined) row.is_new = !!patch.isNew;
     if (patch.brand !== undefined) row.brand = slugify(String(patch.brand)) || null;
+    if (patch.stock !== undefined) {
+      const stock = patch.stock === null ? null : parseStock(String(patch.stock));
+      if (Number.isNaN(stock)) return fail("Stock must be a whole number.");
+      row.stock = stock;
+      // At 0 the product disappears from the store; restocking brings it back.
+      row.in_stock = stock === null ? true : stock > 0;
+    }
 
     const { error } = await db().from("products").update(row).eq("id", id);
     if (error) return fail(friendlyDbError(error.message));
@@ -209,6 +230,69 @@ export async function bulkReprice(_: ActionState, fd: FormData): Promise<ActionS
       ? fail(`Updated ${data.length - failed} products, ${failed} failed.`)
       : { ok: true, message: `Updated ${data.length} product prices by ${percent > 0 ? "+" : ""}${percent}%.` };
   });
+}
+
+/* ---------------------------------- sales --------------------------------- */
+
+export type SaleInput = {
+  soldOn: string;
+  channel: string;
+  customer: string;
+  payment: string;
+  notes: string;
+  items: { productId: string; quantity: number; unitPrice: number }[];
+};
+
+/** Record a sale made off the site. Takes the units out of stock in the same step. */
+export async function recordSale(input: SaleInput): Promise<ActionState> {
+  return run(async () => {
+    const clean = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+    const soldOn = clean(input.soldOn, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(soldOn)) return fail("Pick the date of the sale.");
+    if (soldOn > new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)) return fail("The sale date can't be in the future.");
+
+    const items = (input.items ?? []).slice(0, 100).map((i) => ({
+      product_id: clean(i.productId, 64),
+      quantity: Number(i.quantity),
+      unit_price: Math.round(Number(i.unitPrice) * 100) / 100,
+    }));
+    if (!items.length) return fail("Add at least one product to the sale.");
+    if (items.some((i) => !i.product_id)) return fail("Pick a product on every line.");
+    if (items.some((i) => !Number.isInteger(i.quantity) || i.quantity < 1)) return fail("Quantities must be whole numbers of at least 1.");
+    if (items.some((i) => !Number.isFinite(i.unit_price) || i.unit_price < 0)) return fail("Check the prices.");
+
+    const { error } = await db().rpc("record_sale", {
+      p_sale: {
+        sold_on: soldOn,
+        channel: clean(input.channel, 40),
+        customer: clean(input.customer, 120),
+        payment: clean(input.payment, 40),
+        notes: clean(input.notes, 500),
+      },
+      p_items: items,
+    });
+    if (error) return fail(saleError(error.message));
+
+    updateTag(CATALOG_TAG); // stock changed: sold-out products leave the store
+    redirect(`/admin/sales?month=${soldOn.slice(0, 7)}&recorded=1`);
+  });
+}
+
+/** Delete a sale recorded by mistake. Its units go back into stock. */
+export async function deleteSale(id: string): Promise<ActionState> {
+  return run(async () => {
+    const { error } = await db().rpc("delete_sale", { p_id: id });
+    if (error) return fail(saleError(error.message));
+    updateTag(CATALOG_TAG);
+    return { ok: true, message: "Sale deleted and stock put back." };
+  });
+}
+
+function saleError(message: string) {
+  if (/record_sale|delete_sale/.test(message) && /could not find|does not exist|schema cache/i.test(message)) {
+    return "Sales aren't set up in the database yet. Run supabase/migrations/003_inventory_sales.sql in the Supabase SQL Editor.";
+  }
+  return message;
 }
 
 /* ------------------------- brands & product types ------------------------- */
@@ -401,6 +485,9 @@ function friendlyDbError(message: string) {
   }
   if (/brands|'brand' column/.test(message) && /schema cache|does not exist/.test(message)) {
     return "Brands aren't set up in the database yet. Run supabase/migrations/002_brands.sql in the Supabase SQL Editor.";
+  }
+  if (/'stock' column/.test(message) && /schema cache|does not exist/.test(message)) {
+    return "Inventory isn't set up in the database yet. Run supabase/migrations/003_inventory_sales.sql in the Supabase SQL Editor.";
   }
   if (message.includes("violates foreign key")) return "Pick a brand and product type that exist.";
   return message;

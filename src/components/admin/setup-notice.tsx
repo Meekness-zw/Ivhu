@@ -42,3 +42,24 @@ export function BrandsMigrationNotice() {
     </Panel>
   );
 }
+
+/** Shown until supabase/migrations/003_inventory_sales.sql has been run. */
+export function InventoryMigrationNotice() {
+  return (
+    <Panel
+      title="Turn on inventory and sales"
+      description="Stock counts and sales records need a quick database update. It keeps all your products."
+    >
+      <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink-soft">
+        <li>
+          In Supabase, open <span className="text-ink">SQL Editor → New query</span>.
+        </li>
+        <li>
+          Paste the contents of{" "}
+          <code className="rounded bg-cream px-1.5 py-0.5 text-xs">supabase/migrations/003_inventory_sales.sql</code> and click Run.
+        </li>
+        <li>Refresh this page, then enter how many of each product you have in the new Stock column.</li>
+      </ol>
+    </Panel>
+  );
+}

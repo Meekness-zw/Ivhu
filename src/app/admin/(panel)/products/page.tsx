@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { fetchAllProducts, fetchBrands, fetchCategories } from "@/lib/data";
+import { fetchAllProducts, fetchBrands, fetchCategories, hasInventory } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { PageHeader } from "@/components/admin/ui";
-import { BrandsMigrationNotice, SetupNotice } from "@/components/admin/setup-notice";
+import { BrandsMigrationNotice, InventoryMigrationNotice, SetupNotice } from "@/components/admin/setup-notice";
 import { AdminSkeleton } from "@/components/admin/skeleton";
 import { ProductsTable } from "@/components/admin/products-table";
 import { BulkReprice } from "@/components/admin/bulk-reprice";
@@ -25,7 +25,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
   const header = (
     <PageHeader
       title="Products"
-      description="Reprice, hide or mark products sold out right from the list. Changes go live immediately."
+      description="Reprice, restock or hide products right from the list. At 0 in stock a product is hidden from the store. Changes go live immediately."
       action={
         <Link href="/admin/products/new" className="inline-flex h-11 items-center rounded-full bg-ink px-6 text-sm text-white hover:bg-ink-soft">
           + Add product
@@ -35,7 +35,13 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
   );
   if (!isSupabaseConfigured()) return (<>{header}<SetupNotice /></>);
 
-  const [products, categories, brands, params] = await Promise.all([fetchAllProducts(), fetchCategories(), fetchBrands(), searchParams]);
+  const [products, categories, brands, inventory, params] = await Promise.all([
+    fetchAllProducts(),
+    fetchCategories(),
+    fetchBrands(),
+    hasInventory(),
+    searchParams,
+  ]);
   const saved = typeof params.saved === "string" ? params.saved : null;
 
   return (
@@ -47,7 +53,8 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
         </p>
       )}
       {!brands && <BrandsMigrationNotice />}
-      <ProductsTable products={products} categories={categories} brands={brands ?? []} />
+      {!inventory && <InventoryMigrationNotice />}
+      <ProductsTable products={products} categories={categories} brands={brands ?? []} inventory={inventory} />
       <BulkReprice categories={categories} brands={brands ?? []} />
     </>
   );

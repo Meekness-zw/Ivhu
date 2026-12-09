@@ -12,3 +12,6 @@ export function slugify(value: string) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 }
+
+/** At or below this many units a product is flagged as running low in the admin. */
+export const LOW_STOCK = 3;

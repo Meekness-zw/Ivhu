@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, isSupabaseConfigured } from "./supabase";
 import { defaultContent, seedBrands, seedCategories, seedProducts } from "./products";
-import type { Brand, Catalog, Category, Product, SiteContent } from "./types";
+import type { Brand, Catalog, Category, Product, Sale, SiteContent } from "./types";
 
 export const CATALOG_TAG = "catalog";
 export const CONTENT_TAG = "content";
@@ -24,6 +24,8 @@ type ProductRow = {
   is_new: boolean;
   published: boolean;
   in_stock: boolean;
+  /** Missing until supabase/migrations/003_inventory_sales.sql has been run. */
+  stock?: number | null;
   description: string;
   key_ingredients: string[];
   how_to_use: string;
@@ -56,6 +58,7 @@ export function rowToProduct(r: ProductRow): Product {
     isNew: r.is_new,
     published: r.published,
     inStock: r.in_stock,
+    stock: r.stock,
     description: r.description,
     keyIngredients: r.key_ingredients ?? [],
     howToUse: r.how_to_use,
@@ -133,6 +136,78 @@ export async function fetchBrands(): Promise<Brand[] | null> {
   return (data as CategoryRow[]).map(rowToBrand);
 }
 
+/** True when the inventory and sales update (migration 003) has been run. */
+export async function hasInventory(): Promise<boolean> {
+  // A normal (not HEAD) request, so a missing table comes back as a readable error.
+  const { error } = await db().from("sales").select("id").limit(1);
+  if (isMissingTable(error)) return false;
+  if (error) throw new Error(`Could not check sales: ${error.message}`);
+  return true;
+}
+
+type SaleRow = {
+  id: string;
+  sold_on: string;
+  channel: string;
+  customer: string;
+  payment: string;
+  notes: string;
+  total: number | string;
+  sale_items: { product_id: string | null; product_name: string; brand_name: string; unit_price: number | string; quantity: number }[];
+};
+
+/**
+ * Recorded sales, newest first. Pass a month as "YYYY-MM" to limit to that month.
+ * Returns null if the sales tables haven't been created yet (run the 003 migration).
+ */
+export async function fetchSales(month?: string): Promise<Sale[] | null> {
+  let query = db()
+    .from("sales")
+    .select("*, sale_items(*)")
+    .order("sold_on", { ascending: false })
+    .order("created_at", { ascending: false });
+  const range = month ? monthRange(month) : null;
+  if (range) query = query.gte("sold_on", range.start).lt("sold_on", range.end);
+  const { data, error } = await query;
+  if (isMissingTable(error)) return null;
+  if (error) throw new Error(`Could not load sales: ${error.message}`);
+  return (data as SaleRow[]).map((r) => ({
+    id: r.id,
+    soldOn: r.sold_on,
+    channel: r.channel,
+    customer: r.customer,
+    payment: r.payment,
+    notes: r.notes,
+    total: Number(r.total),
+    items: r.sale_items.map((i) => ({
+      productId: i.product_id,
+      productName: i.product_name,
+      brandName: i.brand_name,
+      unitPrice: Number(i.unit_price),
+      quantity: i.quantity,
+    })),
+  }));
+}
+
+/** The months that have sales, newest first, as "YYYY-MM". */
+export async function fetchSaleMonths(): Promise<string[]> {
+  const { data, error } = await db().from("sales").select("sold_on").order("sold_on", { ascending: false });
+  if (error) return [];
+  return [...new Set((data as { sold_on: string }[]).map((r) => r.sold_on.slice(0, 7)))];
+}
+
+/** First day of the month and first day of the next, for a "YYYY-MM" string. */
+export function monthRange(month: string) {
+  const m = /^(\d{4})-(\d{2})$/.exec(month);
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  if (mo < 1 || mo > 12) return null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const next = mo === 12 ? `${y + 1}-01-01` : `${y}-${pad(mo + 1)}-01`;
+  return { start: `${y}-${pad(mo)}-01`, end: next };
+}
+
 export async function fetchContent(): Promise<SiteContent> {
   const { data, error } = await db().from("site_content").select("value").eq("key", "site").maybeSingle();
   if (error) throw new Error(`Could not load site content: ${error.message}`);
@@ -155,7 +230,8 @@ export async function getCatalog(): Promise<Catalog> {
     return { products: withBrandNames(seedProducts, seedBrands), categories: seedCategories, brands: seedBrands };
   }
   const [all, categories, brands] = await Promise.all([fetchAllProducts(), fetchCategories(), fetchBrands()]);
-  const products = withBrandNames(all.filter((p) => p.published), brands ?? []);
+  // Out-of-stock products are hidden from the store until they're restocked.
+  const products = withBrandNames(all.filter((p) => p.published && p.inStock), brands ?? []);
   return { products, categories, brands: brands ?? [] };
 }
 
