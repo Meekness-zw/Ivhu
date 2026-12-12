@@ -3,11 +3,10 @@
 import { useMemo, useState, useTransition } from "react";
 import { recordSale, type ActionState } from "@/app/admin/actions";
 import { formatPrice } from "@/lib/format";
+import { CHANNELS, PAYMENTS } from "@/lib/sales";
 import type { Product } from "@/lib/types";
 import { Field, inputClass, Notice, Panel, SubmitButton } from "./ui";
 
-export const CHANNELS = ["In person", "WhatsApp", "Instagram", "Facebook", "Phone call", "Market or pop-up", "Other"];
-export const PAYMENTS = ["Cash", "Card", "Mobile money", "Bank transfer", "Other"];
 
 type Line = { key: number; productId: string; variantId: string; quantity: string; unitPrice: string };
 
