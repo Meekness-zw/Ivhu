@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Script from "next/script";
 import { Suspense } from "react";
 import { AdminNav, AdminNavFallback } from "@/components/admin/admin-nav";
 import { LogoMark } from "@/components/logo";
 import { logout } from "../actions";
+import { isAdmin } from "@/lib/auth";
+import { auvryxPass } from "@/lib/auvryx";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · ivhu admin" },
@@ -39,6 +42,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </aside>
       <main className="min-w-0 flex-1 space-y-3 pb-10">{children}</main>
+      {/* Auvryx assistant for the store owner: signed-in admin pages only, never the login page or the shop. */}
+      <Suspense fallback={null}>
+        <AdminAssistant />
+      </Suspense>
     </div>
+  );
+}
+
+/** Loads the assistant with a pass that signs the admin in to it automatically (when configured). */
+async function AdminAssistant() {
+  if (!(await isAdmin())) return null;
+  const pass = auvryxPass();
+  return (
+    <Script
+      src="https://vox-tawny.vercel.app/api/embed/script?key=drop_7vHeNh5Ve-8li0SirTY-lSTr"
+      strategy="afterInteractive"
+      {...(pass ? { "data-pass": pass } : {})}
+    />
   );
 }
